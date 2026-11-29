@@ -107,6 +107,8 @@ export class AgendarPageComponent implements OnInit {
   readonly registrando = signal(false);
   readonly mostrandoRegistro = signal(false);
   readonly citaACancelar = signal<Cita | null>(null);
+  readonly justificacionCancelacion = signal('');
+  readonly errorJustificacion = signal<string | null>(null);
 
   readonly formulario = this.fb.nonNullable.group({
     pacienteId: [null as number | null, Validators.required],
@@ -334,12 +336,15 @@ export class AgendarPageComponent implements OnInit {
 
   pedirCancelacion(cita: Cita): void {
     this.aviso.set(null);
+    this.justificacionCancelacion.set('');
+    this.errorJustificacion.set(null);
     this.citaACancelar.set(cita);
   }
 
   cerrarCancelacion(): void {
     this.citaACancelar.set(null);
     this.procesando.set(false);
+    this.errorJustificacion.set(null);
   }
 
   confirmarCancelacion(): void {
@@ -347,8 +352,14 @@ export class AgendarPageComponent implements OnInit {
     if (!cita) {
       return;
     }
+    const justificacion = this.justificacionCancelacion().trim();
+    if (!justificacion) {
+      this.errorJustificacion.set('Escribe la justificación de la cancelación.');
+      return;
+    }
+    this.errorJustificacion.set(null);
     this.procesando.set(true);
-    this.cancelarCita.execute(cita.id).subscribe({
+    this.cancelarCita.execute(cita.id, justificacion).subscribe({
       next: () => {
         this.aviso.set(`Se canceló tu cita del ${cita.fecha} a las ${cita.horaInicio}.`);
         this.cerrarCancelacion();

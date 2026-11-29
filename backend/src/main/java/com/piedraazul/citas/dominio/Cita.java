@@ -8,12 +8,18 @@ import java.time.LocalDate;
 import java.util.Objects;
 
 /**
- * Cita médica reservada por un paciente con un médico (RF1, RF2).
+ * Cita médica reservada por un paciente con un médico (RF1, RF2, RF6).
  *
  * <p>Ciclo de vida: nace PROGRAMADA y desde ahí puede pasar a CANCELADA o a
- * ATENDIDA. Ninguno de esos dos estados finales se puede volver a modificar.</p>
+ * ATENDIDA. Ninguno de esos dos estados finales se puede volver a modificar.
+ * Cancelar (RF6) exige justificación y al menos dos días de anticipación.</p>
  */
 public class Cita {
+
+    /** Anticipación mínima, en días calendario, para cancelar (RF6). */
+    public static final int DIAS_MINIMOS_CANCELACION = 2;
+
+    public static final int JUSTIFICACION_MAXIMO = 500;
 
     private Long id;
     private final Long pacienteId;
@@ -21,6 +27,7 @@ public class Cita {
     private LocalDate fecha;
     private TimeRange rango;
     private EstadoCita estado;
+    private String justificacionCancelacion;
 
     private Cita(Long id, Long pacienteId, Long medicoId, LocalDate fecha, TimeRange rango, EstadoCita estado) {
         this.id = id;
@@ -43,11 +50,56 @@ public class Cita {
             TimeRange rango,
             EstadoCita estado
     ) {
-        return new Cita(id, pacienteId, medicoId, fecha, rango, estado);
+        return reconstituir(id, pacienteId, medicoId, fecha, rango, estado, null);
     }
 
-    public void cancelar() {
+    public static Cita reconstituir(
+            Long id,
+            Long pacienteId,
+            Long medicoId,
+            LocalDate fecha,
+            TimeRange rango,
+            EstadoCita estado,
+            String justificacionCancelacion
+    ) {
+        Cita cita = new Cita(id, pacienteId, medicoId, fecha, rango, estado);
+        cita.justificacionCancelacion = textoONulo(justificacionCancelacion);
+        return cita;
+    }
+
+    /**
+     * RF6: el paciente libera la franja. La justificación es obligatoria y la
+     * fecha de la cita tiene que estar al menos a {@link #DIAS_MINIMOS_CANCELACION}
+     * días de {@code hoy} (ese día inclusive).
+     */
+    public void cancelar(String justificacion, LocalDate hoy) {
         exigirProgramada("cancelar");
+        if (hoy == null) {
+            throw ReglaDeNegocioException.de("CANCELACION_FECHA_OBLIGATORIA", "La fecha de referencia es obligatoria");
+        }
+        String texto = justificacion == null ? "" : justificacion.trim();
+        if (texto.isEmpty()) {
+            throw ReglaDeNegocioException.de(
+                    "CANCELACION_SIN_JUSTIFICACION",
+                    "La cancelación requiere una justificación"
+            );
+        }
+        if (texto.length() > JUSTIFICACION_MAXIMO) {
+            throw ReglaDeNegocioException.de(
+                    "CANCELACION_JUSTIFICACION_LARGA",
+                    "La justificación no puede superar " + JUSTIFICACION_MAXIMO + " caracteres"
+            );
+        }
+        LocalDate limite = hoy.plusDays(DIAS_MINIMOS_CANCELACION);
+        if (fecha.isBefore(limite)) {
+            throw ReglaDeNegocioException.de(
+                    "CANCELACION_FUERA_DE_PLAZO",
+                    "Solo se puede cancelar con al menos " + DIAS_MINIMOS_CANCELACION
+                            + " días de anticipación. Esta cita es el " + fecha
+                            + " y hoy es " + hoy
+            );
+        }
+        this.justificacionCancelacion = texto;
         this.estado = EstadoCita.CANCELADA;
     }
 
@@ -94,6 +146,10 @@ public class Cita {
         return estado;
     }
 
+    public String getJustificacionCancelacion() {
+        return justificacionCancelacion;
+    }
+
     private void exigirProgramada(String accion) {
         if (!estaProgramada()) {
             throw ReglaDeNegocioException.de(
@@ -108,6 +164,13 @@ public class Cita {
             throw ReglaDeNegocioException.de(codigo, mensaje);
         }
         return valor;
+    }
+
+    private static String textoONulo(String valor) {
+        if (valor == null || valor.isBlank()) {
+            return null;
+        }
+        return valor.trim();
     }
 
     @Override

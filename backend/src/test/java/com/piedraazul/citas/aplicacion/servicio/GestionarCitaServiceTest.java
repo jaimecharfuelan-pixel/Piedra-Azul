@@ -5,6 +5,7 @@ import com.piedraazul.citas.aplicacion.puertos.salida.ConsultaRepository;
 import com.piedraazul.citas.dominio.Cita;
 import com.piedraazul.citas.dominio.Consulta;
 import com.piedraazul.citas.infraestructura.dto.AgendarCitaCommand;
+import com.piedraazul.citas.infraestructura.dto.CancelarCitaCommand;
 import com.piedraazul.citas.infraestructura.dto.ReagendarCitaCommand;
 import com.piedraazul.disponibilidad.aplicacion.puertos.salida.ConsultarConfiguracionPort;
 import com.piedraazul.disponibilidad.dominio.PeriodoDisponibilidad;
@@ -110,15 +111,29 @@ class GestionarCitaServiceTest {
     }
 
     @Test
-    void cancelaUnaCitaProgramada() {
-        Cita cita = Cita.reconstituir(4L, 2L, 1L, MANANA, rango(), EstadoCita.PROGRAMADA);
+    void cancelaUnaCitaProgramadaConDosDiasDeAnticipacion() {
+        LocalDate dentroDePlazo = HOY.plusDays(2);
+        Cita cita = Cita.reconstituir(4L, 2L, 1L, dentroDePlazo, rango(), EstadoCita.PROGRAMADA);
         when(citaRepository.buscarPorId(4L)).thenReturn(Optional.of(cita));
         when(citaRepository.guardar(any())).thenAnswer(inv -> inv.getArgument(0));
         nombres();
 
-        var dto = servicio.cancelar(4L);
+        var dto = servicio.cancelar(4L, new CancelarCitaCommand("No podré asistir"));
 
         assertEquals(EstadoCita.CANCELADA, dto.estado());
+        assertEquals("No podré asistir", dto.justificacionCancelacion());
+    }
+
+    @Test
+    void noCancelaSiLaCitaEsMañana() {
+        Cita cita = Cita.reconstituir(4L, 2L, 1L, MANANA, rango(), EstadoCita.PROGRAMADA);
+        when(citaRepository.buscarPorId(4L)).thenReturn(Optional.of(cita));
+
+        ReglaDeNegocioException ex = assertThrows(
+                ReglaDeNegocioException.class,
+                () -> servicio.cancelar(4L, new CancelarCitaCommand("Aviso tarde"))
+        );
+        assertEquals("CANCELACION_FUERA_DE_PLAZO", ex.getCodigo());
     }
 
     @Test

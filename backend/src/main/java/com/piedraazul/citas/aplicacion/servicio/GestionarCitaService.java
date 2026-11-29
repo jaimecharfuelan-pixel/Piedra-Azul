@@ -6,6 +6,7 @@ import com.piedraazul.citas.aplicacion.puertos.salida.ConsultaRepository;
 import com.piedraazul.citas.dominio.Cita;
 import com.piedraazul.citas.dominio.Consulta;
 import com.piedraazul.citas.infraestructura.dto.AgendarCitaCommand;
+import com.piedraazul.citas.infraestructura.dto.CancelarCitaCommand;
 import com.piedraazul.citas.infraestructura.dto.CitaResponseDTO;
 import com.piedraazul.citas.infraestructura.dto.ConsultaResponseDTO;
 import com.piedraazul.citas.infraestructura.dto.ReagendarCitaCommand;
@@ -78,9 +79,9 @@ public class GestionarCitaService implements GestionarCitaUseCase {
     }
 
     @Override
-    public CitaResponseDTO cancelar(Long citaId) {
+    public CitaResponseDTO cancelar(Long citaId, CancelarCitaCommand comando) {
         Cita cita = requerirCita(citaId);
-        cita.cancelar();
+        cita.cancelar(comando.justificacion(), LocalDate.now(clock));
         return assembler.toDto(citaRepository.guardar(cita));
     }
 

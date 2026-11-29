@@ -149,9 +149,13 @@ class FlujoAgendamientoTest {
                 .andExpect(jsonPath("$.citas[0].horaInicio").value("09:00"));
 
         mvc.perform(put("/api/citas/" + primeraCita + "/cancelacion")
-                        .header(HttpHeaders.AUTHORIZATION, bearer(tokenAdmin)))
+                        .header(HttpHeaders.AUTHORIZATION, bearer(tokenAdmin))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"justificacion\":\"El paciente avisó con anticipación que no puede asistir\"}"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.estado").value("CANCELADA"));
+                .andExpect(jsonPath("$.estado").value("CANCELADA"))
+                .andExpect(jsonPath("$.justificacionCancelacion")
+                        .value("El paciente avisó con anticipación que no puede asistir"));
 
         assertEquals(7, cantidadDeSlots(), "cancelar libera la franja de las 08:00 pero sigue ocupada la de las 09:00");
 
@@ -170,9 +174,44 @@ class FlujoAgendamientoTest {
                 .andExpect(jsonPath("$[0].citaId").value(segundaCita));
 
         mvc.perform(put("/api/citas/" + segundaCita + "/cancelacion")
-                        .header(HttpHeaders.AUTHORIZATION, bearer(tokenAdmin)))
+                        .header(HttpHeaders.AUTHORIZATION, bearer(tokenAdmin))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"justificacion\":\"Intento sobre una cita ya atendida\"}"))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.codigo").value("CITA_NO_MODIFICABLE"));
+    }
+
+    @Test
+    @DisplayName("RF6 aceptación: cancelar exige justificación y dos días de anticipación")
+    void rf6CancelacionExigeJustificacionYDosDias() throws Exception {
+        configurarVentana(4);
+        configurarHorarioTodosLosDias(LocalDate.now(), "08:00", "12:00", 30, 0);
+
+        Long citaATiempo = idDe(agendarEn(fecha, "10:00", "10:30").andExpect(status().isCreated()).andReturn());
+        Long citaProxima = idDe(agendarEn(LocalDate.now().plusDays(1), "10:00", "10:30")
+                .andExpect(status().isCreated())
+                .andReturn());
+
+        mvc.perform(put("/api/citas/" + citaATiempo + "/cancelacion")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(tokenAdmin))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.codigo").value("DATOS_INVALIDOS"));
+
+        mvc.perform(put("/api/citas/" + citaProxima + "/cancelacion")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(tokenAdmin))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"justificacion\":\"Quiero cancelar mañana\"}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.codigo").value("CANCELACION_FUERA_DE_PLAZO"));
+
+        mvc.perform(put("/api/citas/" + citaATiempo + "/cancelacion")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(tokenAdmin))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"justificacion\":\"Viaje familiar confirmado\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.estado").value("CANCELADA"));
     }
 
     @Test
@@ -309,6 +348,10 @@ class FlujoAgendamientoTest {
     }
 
     private ResultActions agendar(String horaInicio, String horaFin) throws Exception {
+        return agendarEn(fecha, horaInicio, horaFin);
+    }
+
+    private ResultActions agendarEn(LocalDate dia, String horaInicio, String horaFin) throws Exception {
         String cuerpo = """
                 {
                   "pacienteId": %d,
@@ -317,7 +360,7 @@ class FlujoAgendamientoTest {
                   "horaInicio": "%s",
                   "horaFin": "%s"
                 }
-                """.formatted(pacienteId, medicoId, fecha, horaInicio, horaFin);
+                """.formatted(pacienteId, medicoId, dia, horaInicio, horaFin);
 
         return mvc.perform(post("/api/citas")
                 .header(HttpHeaders.AUTHORIZATION, bearer(tokenAdmin))

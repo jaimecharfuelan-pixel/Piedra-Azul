@@ -16,6 +16,7 @@ export interface Cita {
   readonly horaFin: string;
   readonly duracionMinutos: number;
   readonly estado: EstadoCita;
+  readonly justificacionCancelacion?: string | null;
 }
 
 /** Resultado del RF1: listado con la cantidad y el desglose por estado. */

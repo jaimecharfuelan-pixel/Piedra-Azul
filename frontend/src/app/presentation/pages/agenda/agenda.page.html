@@ -161,6 +161,25 @@
     (confirmado)="confirmar()"
     (cancelado)="cerrarDialogo()"
   >
+    @if (accion() === 'cancelar') {
+      <ui-field
+        etiqueta="Justificación"
+        controlId="dialogo-justificacion"
+        [requerido]="true"
+        ayuda="Obligatoria. La cita debe estar al menos a 2 días de hoy."
+        [error]="errorJustificacion()"
+      >
+        <textarea
+          id="dialogo-justificacion"
+          class="pz-control"
+          maxlength="500"
+          rows="3"
+          [value]="justificacionCancelacion()"
+          (input)="justificacionCancelacion.set($any($event.target).value)"
+        ></textarea>
+      </ui-field>
+    }
+
     @if (accion() === 'atender') {
       <ui-field
         etiqueta="Observaciones de la consulta"

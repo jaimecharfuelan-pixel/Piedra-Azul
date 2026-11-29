@@ -7,6 +7,7 @@ import com.piedraazul.citas.aplicacion.puertos.entrada.GestionarCitaUseCase;
 import com.piedraazul.citas.aplicacion.puertos.entrada.ListarCitasPorMedicoUseCase;
 import com.piedraazul.citas.dominio.OrdenCitas;
 import com.piedraazul.citas.infraestructura.dto.AgendarCitaCommand;
+import com.piedraazul.citas.infraestructura.dto.CancelarCitaCommand;
 import com.piedraazul.citas.infraestructura.dto.CitaResponseDTO;
 import com.piedraazul.citas.infraestructura.dto.ConsultaResponseDTO;
 import com.piedraazul.citas.infraestructura.dto.HistorialCitasPorCedulaResponseDTO;
@@ -74,10 +75,14 @@ public class CitaController {
         return gestionarCitaUseCase.agendar(comando);
     }
 
+    /** RF6: justificación obligatoria y anticipación mínima de dos días. */
     @PutMapping("/{citaId}/cancelacion")
-    public CitaResponseDTO cancelar(@PathVariable Long citaId) {
+    public CitaResponseDTO cancelar(
+            @PathVariable Long citaId,
+            @Valid @RequestBody CancelarCitaCommand comando
+    ) {
         asegurarPacienteDueñoSiAplica(citaId);
-        return gestionarCitaUseCase.cancelar(citaId);
+        return gestionarCitaUseCase.cancelar(citaId, comando);
     }
 
     @PutMapping("/{citaId}/reagendamiento")

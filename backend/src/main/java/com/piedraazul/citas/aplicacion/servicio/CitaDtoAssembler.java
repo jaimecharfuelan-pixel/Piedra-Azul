@@ -85,7 +85,8 @@ public class CitaDtoAssembler {
                 cita.getRango().getHoraInicio(),
                 cita.getRango().getHoraFin(),
                 cita.getRango().duracionMinutos(),
-                cita.getEstado()
+                cita.getEstado(),
+                cita.getJustificacionCancelacion()
         );
     }
 

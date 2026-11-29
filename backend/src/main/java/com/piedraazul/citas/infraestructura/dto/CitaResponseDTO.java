@@ -22,6 +22,7 @@ public record CitaResponseDTO(
         LocalTime horaInicio,
         LocalTime horaFin,
         long duracionMinutos,
-        EstadoCita estado
+        EstadoCita estado,
+        String justificacionCancelacion
 ) {
 }

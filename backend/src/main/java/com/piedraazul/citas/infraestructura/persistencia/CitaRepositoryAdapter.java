@@ -32,6 +32,7 @@ public class CitaRepositoryAdapter implements CitaRepository {
         entity.setFecha(cita.getFecha());
         entity.setRango(cita.getRango());
         entity.setEstado(cita.getEstado());
+        entity.setJustificacionCancelacion(cita.getJustificacionCancelacion());
 
         return toDomain(jpa.save(entity));
     }
@@ -129,7 +130,8 @@ public class CitaRepositoryAdapter implements CitaRepository {
                 entity.getMedicoId(),
                 entity.getFecha(),
                 entity.getRango(),
-                entity.getEstado()
+                entity.getEstado(),
+                entity.getJustificacionCancelacion()
         );
     }
 }

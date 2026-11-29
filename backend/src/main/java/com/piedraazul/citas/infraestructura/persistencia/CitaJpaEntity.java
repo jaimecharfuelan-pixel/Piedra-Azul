@@ -51,6 +51,10 @@ public class CitaJpaEntity {
     @Column(name = "estado", nullable = false, length = 20)
     private EstadoCita estado;
 
+    /** RF6. Nula mientras la cita no se ha cancelado. */
+    @Column(name = "justificacion_cancelacion", length = 500)
+    private String justificacionCancelacion;
+
     protected CitaJpaEntity() {
     }
 
@@ -100,5 +104,13 @@ public class CitaJpaEntity {
 
     public void setEstado(EstadoCita estado) {
         this.estado = estado;
+    }
+
+    public String getJustificacionCancelacion() {
+        return justificacionCancelacion;
+    }
+
+    public void setJustificacionCancelacion(String justificacionCancelacion) {
+        this.justificacionCancelacion = justificacionCancelacion;
     }
 }

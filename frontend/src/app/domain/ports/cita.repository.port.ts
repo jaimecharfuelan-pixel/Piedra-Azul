@@ -38,7 +38,7 @@ export abstract class CitaRepositoryPort {
 
   abstract agendar(comando: AgendarCitaCommand): Observable<Cita>;
 
-  abstract cancelar(citaId: number): Observable<Cita>;
+  abstract cancelar(citaId: number, justificacion: string): Observable<Cita>;
 
   abstract reagendar(citaId: number, comando: ReagendarCitaCommand): Observable<Cita>;
 

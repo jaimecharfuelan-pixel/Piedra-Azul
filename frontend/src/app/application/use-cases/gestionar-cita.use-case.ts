@@ -22,8 +22,8 @@ export class AgendarCitaUseCase {
 export class CancelarCitaUseCase {
   private readonly repositorio = inject(CitaRepositoryPort);
 
-  execute(citaId: number): Observable<Cita> {
-    return this.repositorio.cancelar(citaId);
+  execute(citaId: number, justificacion: string): Observable<Cita> {
+    return this.repositorio.cancelar(citaId, justificacion);
   }
 }
 

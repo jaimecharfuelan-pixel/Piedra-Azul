@@ -97,6 +97,8 @@ export class AgendaPageComponent implements OnInit {
   readonly accion = signal<AccionPendiente | null>(null);
   readonly procesando = signal(false);
   readonly observaciones = signal('');
+  readonly justificacionCancelacion = signal('');
+  readonly errorJustificacion = signal<string | null>(null);
   readonly slotsReagendar = signal<readonly SlotDisponible[]>([]);
   readonly slotReagendarElegido = signal<SlotDisponible | null>(null);
   readonly fechaReagendar = signal(hoyIso());
@@ -223,6 +225,8 @@ export class AgendaPageComponent implements OnInit {
   // --- Acciones sobre una cita -------------------------------------------
 
   pedirCancelar(cita: Cita): void {
+    this.justificacionCancelacion.set('');
+    this.errorJustificacion.set(null);
     this.abrirAccion(cita, 'cancelar');
   }
 
@@ -242,6 +246,7 @@ export class AgendaPageComponent implements OnInit {
     this.accion.set(null);
     this.citaSeleccionada.set(null);
     this.procesando.set(false);
+    this.errorJustificacion.set(null);
   }
 
   cambiarFechaReagendar(fecha: string): void {
@@ -275,11 +280,7 @@ export class AgendaPageComponent implements OnInit {
         this.ejecutarReagendar(cita);
         return;
       case 'cancelar':
-        this.cancelarCita.execute(cita.id).subscribe({
-          next: () =>
-            this.terminar(`Se canceló la cita de ${cita.pacienteNombre} (${cita.horaInicio}).`),
-          error: (err: unknown) => this.fallar(err),
-        });
+        this.ejecutarCancelar(cita);
         return;
       case 'atender':
         this.atenderCita.execute(cita.id, this.observaciones()).subscribe({
@@ -313,7 +314,7 @@ export class AgendaPageComponent implements OnInit {
     }
     switch (this.accion()) {
       case 'cancelar':
-        return `La franja de ${cita.horaInicio} a ${cita.horaFin} volverá a quedar disponible para otro paciente.`;
+        return `La franja de ${cita.horaInicio} a ${cita.horaFin} del ${cita.fecha} volverá a quedar disponible. Solo se puede cancelar con al menos 2 días de anticipación y una justificación.`;
       case 'atender':
         return `Se creará la entrada del historial de ${cita.pacienteNombre}. La cita quedará cerrada y ya no se podrá modificar.`;
       case 'reagendar':
@@ -342,6 +343,21 @@ export class AgendaPageComponent implements OnInit {
         this.error.set(aErrorDominio(err));
         this.cargandoSlots.set(false);
       },
+    });
+  }
+
+  private ejecutarCancelar(cita: Cita): void {
+    const justificacion = this.justificacionCancelacion().trim();
+    if (!justificacion) {
+      this.errorJustificacion.set('Escribe la justificación de la cancelación.');
+      this.procesando.set(false);
+      return;
+    }
+    this.errorJustificacion.set(null);
+    this.cancelarCita.execute(cita.id, justificacion).subscribe({
+      next: () =>
+        this.terminar(`Se canceló la cita de ${cita.pacienteNombre} (${cita.horaInicio}).`),
+      error: (err: unknown) => this.fallar(err),
     });
   }
 

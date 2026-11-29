@@ -1,6 +1,7 @@
 package com.piedraazul.citas.aplicacion.puertos.entrada;
 
 import com.piedraazul.citas.infraestructura.dto.AgendarCitaCommand;
+import com.piedraazul.citas.infraestructura.dto.CancelarCitaCommand;
 import com.piedraazul.citas.infraestructura.dto.CitaResponseDTO;
 import com.piedraazul.citas.infraestructura.dto.ConsultaResponseDTO;
 import com.piedraazul.citas.infraestructura.dto.ReagendarCitaCommand;
@@ -19,7 +20,8 @@ public interface GestionarCitaUseCase {
 
     CitaResponseDTO agendar(AgendarCitaCommand comando);
 
-    CitaResponseDTO cancelar(Long citaId);
+    /** RF6: cancela con justificación y mínimo dos días de anticipación. */
+    CitaResponseDTO cancelar(Long citaId, CancelarCitaCommand comando);
 
     CitaResponseDTO reagendar(Long citaId, ReagendarCitaCommand comando);
 

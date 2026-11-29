@@ -2,6 +2,7 @@ package com.piedraazul.bootstrap;
 
 import com.piedraazul.citas.aplicacion.puertos.entrada.GestionarCitaUseCase;
 import com.piedraazul.citas.infraestructura.dto.AgendarCitaCommand;
+import com.piedraazul.citas.infraestructura.dto.CancelarCitaCommand;
 import com.piedraazul.citas.infraestructura.dto.CitaResponseDTO;
 import com.piedraazul.disponibilidad.aplicacion.puertos.entrada.ConfigurarPeriodoDisponibilidadUseCase;
 import com.piedraazul.disponibilidad.aplicacion.puertos.entrada.ConfigurarVentanaAgendamientoUseCase;
@@ -249,7 +250,9 @@ public class SeedDatosDemo implements ApplicationRunner {
         }
         for (Long citaId : paraCancelar) {
             try {
-                citas.cancelar(citaId);
+                citas.cancelar(citaId, new CancelarCitaCommand(
+                        "Cancelación de demostración: el paciente avisó que no podrá asistir."
+                ));
             } catch (RuntimeException ex) {
                 log.debug("No se pudo cancelar {}: {}", citaId, ex.getMessage());
             }

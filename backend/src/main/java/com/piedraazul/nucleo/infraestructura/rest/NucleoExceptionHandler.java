@@ -36,7 +36,8 @@ public class NucleoExceptionHandler {
             "MEDICO_NO_DISPONIBLE",
             "ESPECIALIDAD_INACTIVA",
             "PERIODO_SOLAPADO",
-            "FUERA_DE_VENTANA_AGENDAMIENTO"
+            "FUERA_DE_VENTANA_AGENDAMIENTO",
+            "CANCELACION_FUERA_DE_PLAZO"
     );
 
     @ExceptionHandler(RecursoNoEncontradoException.class)
