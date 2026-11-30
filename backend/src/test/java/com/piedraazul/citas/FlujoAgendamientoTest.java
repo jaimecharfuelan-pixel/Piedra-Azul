@@ -18,6 +18,7 @@ import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.ResultActions;
 
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -37,6 +38,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class FlujoAgendamientoTest {
 
     private static final String PASSWORD = "demo1234";
+    /** La misma zona que {@code RelojConfig}. GitHub corre en UTC y, de noche, ya es otro día. */
+    private static final ZoneId ZONA_CLINICA = ZoneId.of("America/Bogota");
+
+    private static LocalDate hoyClinica() {
+        return LocalDate.now(ZONA_CLINICA);
+    }
 
     @Autowired
     private MockMvc mvc;
@@ -99,14 +106,14 @@ class FlujoAgendamientoTest {
                 .andExpect(jsonPath("$.cedula").value(cedulaPaciente))
                 .andReturn());
 
-        fecha = LocalDate.now().plusDays(3);
+        fecha = hoyClinica().plusDays(3);
     }
 
     @Test
     @DisplayName("RF3 configura, RF2 agenda sobre franjas reales y RF1 lista con cantidad y orden")
     void flujoCompleto() throws Exception {
         configurarVentana(4);
-        configurarHorarioTodosLosDias(LocalDate.now(), "08:00", "12:00", 30, 0);
+        configurarHorarioTodosLosDias(hoyClinica(), "08:00", "12:00", 30, 0);
 
         assertEquals(8, cantidadDeSlots(), "08:00 a 12:00 en pasos de 30 min son 8 franjas");
 
@@ -186,10 +193,10 @@ class FlujoAgendamientoTest {
     @DisplayName("RF6 aceptación: cancelar exige justificación y dos días de anticipación")
     void rf6CancelacionExigeJustificacionYDosDias() throws Exception {
         configurarVentana(4);
-        configurarHorarioTodosLosDias(LocalDate.now(), "08:00", "12:00", 30, 0);
+        configurarHorarioTodosLosDias(hoyClinica(), "08:00", "12:00", 30, 0);
 
         Long citaATiempo = idDe(agendarEn(fecha, "10:00", "10:30").andExpect(status().isCreated()).andReturn());
-        Long citaProxima = idDe(agendarEn(LocalDate.now().plusDays(1), "10:00", "10:30")
+        Long citaProxima = idDe(agendarEn(hoyClinica().plusDays(1), "10:00", "10:30")
                 .andExpect(status().isCreated())
                 .andReturn());
 
@@ -219,9 +226,9 @@ class FlujoAgendamientoTest {
     @DisplayName("RF7 el reporte anual trae doce meses y cuenta las citas del médico")
     void rf7ReporteCuentaCitasPorMes() throws Exception {
         configurarVentana(8);
-        configurarHorarioTodosLosDias(LocalDate.now(), "08:00", "12:00", 30, 0);
+        configurarHorarioTodosLosDias(hoyClinica(), "08:00", "12:00", 30, 0);
 
-        LocalDate dia = LocalDate.now().plusDays(2);
+        LocalDate dia = hoyClinica().plusDays(2);
         agendarEn(dia, "08:00", "08:30").andExpect(status().isCreated());
         agendarEn(dia, "09:00", "09:30").andExpect(status().isCreated());
 
@@ -257,7 +264,7 @@ class FlujoAgendamientoTest {
     @DisplayName("el descanso entre citas reduce la cantidad de franjas ofrecidas")
     void descansoEntreCitasSeparaLasFranjas() throws Exception {
         configurarVentana(4);
-        configurarHorarioTodosLosDias(LocalDate.now(), "14:00", "18:00", 45, 15);
+        configurarHorarioTodosLosDias(hoyClinica(), "14:00", "18:00", 45, 15);
 
         assertEquals(4, cantidadDeSlots(), "45 + 15 minutos de paso caben 4 veces en 4 horas");
 
@@ -270,7 +277,7 @@ class FlujoAgendamientoTest {
     @Test
     @DisplayName("registrar un horario nuevo cierra automáticamente el anterior")
     void elHorarioNuevoCierraElAnterior() throws Exception {
-        LocalDate inicioViejo = LocalDate.now();
+        LocalDate inicioViejo = hoyClinica();
         LocalDate inicioNuevo = inicioViejo.plusDays(10);
 
         configurarVentana(6);
@@ -294,9 +301,9 @@ class FlujoAgendamientoTest {
     @DisplayName("no se puede agendar más allá de la ventana configurada")
     void rechazaFechaFueraDeLaVentana() throws Exception {
         configurarVentana(1);
-        configurarHorarioTodosLosDias(LocalDate.now(), "08:00", "12:00", 30, 0);
+        configurarHorarioTodosLosDias(hoyClinica(), "08:00", "12:00", 30, 0);
 
-        fecha = LocalDate.now().plusWeeks(5);
+        fecha = hoyClinica().plusWeeks(5);
 
         agendar("08:00", "08:30")
                 .andExpect(status().isConflict())
