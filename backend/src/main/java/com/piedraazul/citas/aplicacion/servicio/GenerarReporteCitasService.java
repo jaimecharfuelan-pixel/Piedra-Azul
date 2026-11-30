@@ -5,6 +5,7 @@ import com.piedraazul.citas.aplicacion.puertos.salida.CitaRepository;
 import com.piedraazul.citas.aplicacion.puertos.salida.ConteoMensual;
 import com.piedraazul.citas.infraestructura.dto.ReporteCitasAnualDTO;
 import com.piedraazul.citas.infraestructura.dto.SerieMedicoReporteDTO;
+import com.piedraazul.nucleo.dominio.excepciones.RecursoNoEncontradoException;
 import com.piedraazul.nucleo.dominio.excepciones.ReglaDeNegocioException;
 import com.piedraazul.personas.aplicacion.puertos.salida.CatalogoMedicosPort;
 import org.springframework.stereotype.Service;
@@ -66,9 +67,15 @@ public class GenerarReporteCitasService implements GenerarReporteCitasUseCase {
             for (int cantidad : meses) {
                 cantidades.add(cantidad);
             }
+            String nombre;
+            try {
+                nombre = catalogoMedicosPort.obtenerResumen(entrada.getKey()).nombreCompleto();
+            } catch (RecursoNoEncontradoException ex) {
+                nombre = "Médico #" + entrada.getKey();
+            }
             series.add(new SerieMedicoReporteDTO(
                     entrada.getKey(),
-                    catalogoMedicosPort.obtenerResumen(entrada.getKey()).nombreCompleto(),
+                    nombre,
                     List.copyOf(cantidades),
                     total
             ));

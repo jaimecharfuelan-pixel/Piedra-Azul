@@ -13,10 +13,13 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-          cache: maven
       - name: Pruebas del backend
         working-directory: backend
-        run: mvn -B test
+        run: mvn -B -Dfile.encoding=UTF-8 test
+      - name: Mostrar pruebas fallidas
+        if: failure()
+        working-directory: backend
+        run: grep -R -n -E "FAILURE!|AssertionError|Tests run:|ERROR" target/surefire-reports || true
 
   frontend:
     runs-on: ubuntu-latest
