@@ -10,6 +10,7 @@ const SUGERENCIAS: Readonly<Record<string, string>> = {
   CANCELACION_FUERA_DE_PLAZO: 'Solo se puede cancelar con al menos 2 días de anticipación.',
   CANCELACION_SIN_JUSTIFICACION: 'Escribe el motivo de la cancelación.',
   CANCELACION_JUSTIFICACION_LARGA: 'Resume la justificación en 500 caracteres o menos.',
+  ANIO_REPORTE_INVALIDO: 'Elige un año entre 2000 y 2100.',
   PERIODO_SOLAPADO: 'Usa una fecha de inicio posterior al horario que ya está vigente.',
   DURACION_CITA_INVALIDA: 'La duración debe ser de al menos 30 minutos y caber en la franja.',
   DATOS_INVALIDOS: 'Revisa los campos marcados del formulario.',

@@ -140,6 +140,14 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'reporte',
+    title: 'Reporte anual — PiedraAzul',
+    canActivate: [authGuard, accionGuard],
+    data: { accion: 'reporte' },
+    loadComponent: () =>
+      import('./presentation/pages/reporte/reporte.page').then((m) => m.ReportePageComponent),
+  },
+  {
     path: 'personas',
     title: 'Personas — PiedraAzul',
     canActivate: [authGuard, accionGuard],

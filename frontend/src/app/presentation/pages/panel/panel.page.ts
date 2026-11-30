@@ -43,6 +43,12 @@ const CATALOGO: readonly AccionPanel[] = [
     descripcion: 'Consultas registradas al atender una cita.',
   },
   {
+    accion: 'reporte',
+    ruta: '/reporte',
+    titulo: 'Reporte anual',
+    descripcion: 'Citas de cada médico, mes a mes.',
+  },
+  {
     accion: 'personas',
     ruta: '/personas',
     titulo: 'Personas',

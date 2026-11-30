@@ -1,0 +1,127 @@
+<section class="pz-pagina reporte">
+  <header class="pz-encabezado-pagina">
+    <h1>Reporte anual de citas</h1>
+    <p>
+      Citas de cada médico, mes a mes. El gráfico usa las cantidades que devuelve el servidor:
+      programadas, atendidas y canceladas juntas.
+    </p>
+  </header>
+
+  <form class="pz-tarjeta reporte__filtros" [formGroup]="formulario" (ngSubmit)="consultarAnio()">
+    <h2 class="pz-tarjeta__titulo">Año</h2>
+    <div class="reporte__fila">
+      <ui-field
+        etiqueta="Año del reporte"
+        controlId="reporte-anio"
+        [requerido]="true"
+        ayuda="Entre 2000 y 2100."
+        [error]="
+          formulario.controls.anio.touched && formulario.controls.anio.invalid
+            ? 'Elige un año entre 2000 y 2100'
+            : null
+        "
+      >
+        <input
+          id="reporte-anio"
+          class="pz-control"
+          type="number"
+          min="2000"
+          max="2100"
+          step="1"
+          formControlName="anio"
+        />
+      </ui-field>
+      <div class="reporte__acciones">
+        <ui-button type="submit" [cargando]="cargando()">Ver reporte</ui-button>
+      </div>
+    </div>
+  </form>
+
+  @if (error(); as fallo) {
+    <ui-alert tipo="error" [titulo]="fallo.codigo" [mensaje]="fallo.mensaje" />
+  }
+
+  @if (cargando()) {
+    <ui-spinner texto="Cargando reporte…" />
+  } @else if (reporte()) {
+    @if (reporte()!.medicos.length === 0) {
+      <ui-empty-state
+        [titulo]="'No hay citas en ' + reporte()!.anio"
+        sugerencia="Prueba con otro año. Si el centro no agendó en ese periodo, el gráfico queda vacío."
+      />
+    } @else if (grafico()) {
+      <div class="pz-tarjeta reporte__grafico">
+        <h2 class="pz-tarjeta__titulo">Citas de {{ reporte()!.anio }}</h2>
+        <ul class="reporte__leyenda">
+          @for (serie of grafico()!.leyenda; track serie.nombre) {
+            <li>
+              <span class="reporte__muestra" [style.background]="serie.color"></span>
+              {{ serie.nombre }}
+              <strong>{{ serie.total }}</strong>
+            </li>
+          }
+        </ul>
+
+        <svg
+          class="reporte__svg"
+          [attr.viewBox]="'0 0 ' + ancho + ' ' + alto"
+          role="img"
+          [attr.aria-label]="'Citas por mes en ' + reporte()!.anio"
+        >
+          @for (guia of grafico()!.guias; track guia.valor) {
+            <line
+              class="reporte__guia"
+              x1="40"
+              [attr.x2]="ancho - 12"
+              [attr.y1]="guia.y"
+              [attr.y2]="guia.y"
+            />
+            <text class="reporte__eje" x="4" [attr.y]="guia.y + 4">{{ guia.valor }}</text>
+          }
+          @for (barra of grafico()!.barras; track barra.titulo) {
+            <rect
+              [attr.x]="barra.x"
+              [attr.y]="barra.y"
+              [attr.width]="barra.ancho"
+              [attr.height]="barra.alto"
+              [attr.fill]="barra.color"
+            >
+              <title>{{ barra.titulo }}</title>
+            </rect>
+          }
+          @for (mes of grafico()!.meses; track mes.texto) {
+            <text class="reporte__mes" [attr.x]="mes.x" [attr.y]="alto - 8" text-anchor="middle">
+              {{ mes.texto }}
+            </text>
+          }
+        </svg>
+      </div>
+
+      <div class="pz-tabla-scroll">
+        <table class="pz-tabla">
+          <caption class="pz-solo-lectores">
+            Cantidad de citas por médico y por mes en {{ reporte()!.anio }}
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Mes</th>
+              @for (medico of reporte()!.medicos; track medico.medicoId) {
+                <th scope="col">{{ medico.medicoNombre }}</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (mes of mesesLargos; track mes; let i = $index) {
+              <tr>
+                <th scope="row">{{ mes }}</th>
+                @for (medico of reporte()!.medicos; track medico.medicoId) {
+                  <td>{{ medico.cantidadesPorMes[i] }}</td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+</section>

@@ -8,6 +8,7 @@ export type AccionUi =
   | 'configuracion'
   | 'historial'
   | 'citas-cedula'
+  | 'reporte'
   | 'personas';
 
 /**
@@ -20,6 +21,7 @@ const PERMISOS: Readonly<Record<RolUsuario, readonly AccionUi[]>> = {
     'calendario',
     'configuracion',
     'historial',
+    'reporte',
     'personas',
   ],
   [RolUsuario.AGENDADOR]: [
@@ -40,6 +42,7 @@ const PERMISOS: Readonly<Record<RolUsuario, readonly AccionUi[]>> = {
     'configuracion',
     'historial',
     'citas-cedula',
+    'reporte',
     'personas',
   ],
   [RolUsuario.PACIENTE]: ['panel', 'agendar', 'historial'],

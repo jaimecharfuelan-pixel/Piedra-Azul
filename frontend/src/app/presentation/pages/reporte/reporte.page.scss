@@ -1,0 +1,57 @@
+.reporte {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pz-esp-4);
+
+  &__fila {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--pz-esp-4);
+
+    ui-field {
+      flex: 1 1 12rem;
+      max-width: 16rem;
+    }
+  }
+
+  &__acciones {
+    padding-bottom: 0.15rem;
+  }
+
+  &__leyenda {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--pz-esp-4);
+    margin: 0 0 var(--pz-esp-4);
+    padding: 0;
+    list-style: none;
+    font-size: var(--pz-texto-sm);
+    color: var(--pz-gris-700);
+  }
+
+  &__muestra {
+    display: inline-block;
+    width: 0.75rem;
+    height: 0.75rem;
+    margin-right: var(--pz-esp-2);
+    border-radius: 2px;
+    vertical-align: -0.1em;
+  }
+
+  &__svg {
+    width: 100%;
+    height: auto;
+  }
+
+  &__guia {
+    stroke: var(--pz-gris-300);
+    stroke-width: 1;
+  }
+
+  &__eje,
+  &__mes {
+    fill: var(--pz-gris-700);
+    font-size: 12px;
+  }
+}

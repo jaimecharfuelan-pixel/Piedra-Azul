@@ -7,6 +7,7 @@ import {
 } from '../models/cita.model';
 import { Consulta } from '../models/consulta.model';
 import { HistorialCitasPorCedula } from '../models/historial-citas-cedula.model';
+import { ReporteCitasAnual } from '../models/reporte-citas.model';
 import { OrdenCitas } from '../models/orden-citas.enum';
 
 /**
@@ -32,6 +33,9 @@ export abstract class CitaRepositoryPort {
 
   /** Exportación CSV de la agenda del día. */
   abstract exportarCsv(medicoId: number, fecha: string): Observable<Blob>;
+
+  /** RF7: citas del año agrupadas por médico y por mes. */
+  abstract reporteAnual(anio: number): Observable<ReporteCitasAnual>;
 
   /** Par 2/2 sin JWT: historial de citas por cédula. */
   abstract listarPorCedula(cedula: string): Observable<HistorialCitasPorCedula>;

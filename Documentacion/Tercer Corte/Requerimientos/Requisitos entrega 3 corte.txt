@@ -1,0 +1,22 @@
+Funcionalidades obligatorias
+
+Debe entregarse la implementación funcional completa de , más:
+Listado de citas médicas por médico/terapista y fecha.
+Creación de citas por parte del agendador.
+Agendamiento de citas mediante la web por parte del paciente.
+Configuración administrativa de parámetros de disponibilidad y agenda.
+Exportación de citas por médico/terapista y fecha en formato compatible con hojas de cálculo (
+Re-agendamiento de citas existentes por parte del médico/terapista.
+Generación de Reporte de cantidad de citas por mes y medico
+Requerimientos no funcionales
+Implementar autenticación/autorización con JWT usando Keycloak.
+Realizar pruebas de seguridad con  OWASP ZAP (mínimo 2 vulnerabilidades reportadas).
+Implementar al menos una prueba de integración, sistema o aceptación.
+Implementar esquema CI/CD de con integración, pruebas automáticas y despliegue continuo.
+Desplegar el sistema en la nube (preferiblemente usando tecnologías gratuitas).
+Opcional. Estado de salud del backend, Monitoreo de logs
+
+Adicionalmente deben entregar
+Pendiente presencial 
+Repositorio Git actualizado con commits de todos los integrantes.
+Documento de arquitectura actualizado (C4 + UML).

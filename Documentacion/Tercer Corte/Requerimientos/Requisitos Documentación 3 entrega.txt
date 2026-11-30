@@ -1,0 +1,21 @@
+Para el tercer corte, el documento de arquitectura debe tener estas partes
+
+Portada.
+Introducción breve al documento.
+Historias de usuario de las tres iteraciones, con criterios de aceptación. Incluyen las nuevas RF6, cancelación de cita con 2 días de anticipación y justificación, y RF7, reporte gráfico de citas por mes y médico, filtrado por año.
+Prototipos de interfaz y test de evaluación de usabilidad aplicado, con resultados. No sirve solo el formato.
+Pantallazos legibles de la planificación de los tres sprints en Jira o Trello.
+Arquitectura y diseño final con modelo C4 (contexto, contenedores y componentes) y 4+1 vistas.
+Patrones de diseño implementados en el frontend o en el backend, con el contexto del problema en que se aplicaron.
+Diseño del esquema CICD integración continua, pruebas automáticas y despliegue continuo.
+Diseño del despliegue en la nube.
+Esquemas de monitoreo (opcional) estado de salud del backend, login centralizado, logs.
+URL del repositorio Git.
+
+Además, dentro del documento deben ir
+El informe breve de OWASP ZAP (RNF2), con al menos dos vulnerabilidades del OWASP Top 10, la evidencia y la corrección. No se acepta solo como enlace ni como archivo aparte.
+La pirámide de pruebas (RNF3), con al menos una prueba de integración, una de sistema y una de aceptación, además de las pruebas unitarias, y con la evidencia de su ejecución.
+Comentario general para todos los grupos
+Diagramas C4. Deben quedar ajustados líneas rectas u ortogonales, sin cruces y legibles, con el tipo y la tecnología de cada elemento ([Container Angular]) y la leyenda. Un C4 generado con PlantUML o con IA y sin ajustar (líneas curvas, fondo oscuro, componentes ilegibles) se penaliza.
+Código. No peguen código PlantUML ni otro código en el documento. El código va en Git; en el documento van los diagramas y las decisiones.
+Revisión final. Revisen el documento antes de entregarlo. Se penalizan los marcadores de plantilla sin completar («Insertar aquí…», «[integrante]», «[pegar URL]») y las capturas faltantes o ilegibles.

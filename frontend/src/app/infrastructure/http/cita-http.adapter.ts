@@ -9,6 +9,7 @@ import {
 } from '../../domain/models/cita.model';
 import { Consulta } from '../../domain/models/consulta.model';
 import { HistorialCitasPorCedula } from '../../domain/models/historial-citas-cedula.model';
+import { ReporteCitasAnual } from '../../domain/models/reporte-citas.model';
 import { OrdenCitas } from '../../domain/models/orden-citas.enum';
 import { CitaRepositoryPort } from '../../domain/ports/cita.repository.port';
 
@@ -40,6 +41,12 @@ export class CitaHttpAdapter extends CitaRepositoryPort {
 
   listarPorPaciente(pacienteId: number): Observable<Cita[]> {
     return this.http.get<Cita[]>(`${BASE}/paciente/${pacienteId}`);
+  }
+
+  reporteAnual(anio: number): Observable<ReporteCitasAnual> {
+    return this.http.get<ReporteCitasAnual>(`${BASE}/reporte`, {
+      params: { anio },
+    });
   }
 
   exportarCsv(medicoId: number, fecha: string): Observable<Blob> {

@@ -123,6 +123,7 @@ export class PzNavComponent {
     { accion: 'calendario', ruta: '/calendario', texto: 'Calendario', descripcion: 'Vista calendario' },
     { accion: 'configuracion', ruta: '/configuracion', texto: 'Configuración', descripcion: 'Horarios' },
     { accion: 'historial', ruta: '/historial', texto: 'Historial', descripcion: 'Consultas' },
+    { accion: 'reporte', ruta: '/reporte', texto: 'Reporte', descripcion: 'Citas del año por médico' },
     {
       accion: 'citas-cedula',
       ruta: '/citas-por-cedula',
