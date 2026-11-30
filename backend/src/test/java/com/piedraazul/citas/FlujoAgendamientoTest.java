@@ -21,6 +21,7 @@ import java.time.LocalDate;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -233,15 +234,23 @@ class FlujoAgendamientoTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.codigo").value("ANIO_REPORTE_INVALIDO"));
 
-        mvc.perform(get("/api/citas/reporte")
+        MvcResult reporte = mvc.perform(get("/api/citas/reporte")
                         .header(HttpHeaders.AUTHORIZATION, bearer(tokenMedico))
                         .param("anio", String.valueOf(dia.getYear())))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.anio").value(dia.getYear()))
-                .andExpect(jsonPath("$.medicos[0].medicoId").value(medicoId))
-                .andExpect(jsonPath("$.medicos[0].cantidadesPorMes.length()").value(12))
-                .andExpect(jsonPath("$.medicos[0].cantidadesPorMes[" + (dia.getMonthValue() - 1) + "]").value(2))
-                .andExpect(jsonPath("$.medicos[0].total").value(2));
+                .andReturn();
+
+        JsonNode serie = null;
+        for (JsonNode medico : leer(reporte).get("medicos")) {
+            if (medico.get("medicoId").asLong() == medicoId) {
+                serie = medico;
+            }
+        }
+        assertNotNull(serie, "el reporte debe incluir al médico de esta prueba");
+        assertEquals(12, serie.get("cantidadesPorMes").size());
+        assertEquals(2, serie.get("cantidadesPorMes").get(dia.getMonthValue() - 1).asInt());
+        assertEquals(2, serie.get("total").asInt());
     }
 
     @Test
