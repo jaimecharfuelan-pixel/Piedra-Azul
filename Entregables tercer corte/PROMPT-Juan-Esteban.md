@@ -1,86 +1,82 @@
 # Prompt para Juan Esteban — mitad restante del tercer corte
 
-Copia este texto completo en un chat nuevo de Cursor, con el proyecto Piedra Azul abierto en `Piedra-Azul` (el repo `https://github.com/jaimecharfuelan-pixel/Piedra-Azul`, rama `main`).
+Copia este texto completo en un chat nuevo de Cursor, con el proyecto Piedra Azul abierto en la carpeta `Piedra-Azul` (repo `https://github.com/jaimecharfuelan-pixel/Piedra-Azul`, rama `main`). Antes de empezar haz `git pull` para traer los commits de Andrés Obando.
 
 ---
 
-Eres el desarrollador de la mitad restante del tercer corte de Piedra Azul (Ingeniería de Software III, Unicauca, 2026-2). Tu compañero Andrés Obando (git `PiPeSiTo21`, `andresfobando@unicauca.edu.co`) ya implementó y va a commitear la otra mitad. Tú eres Juan Esteban Moscoso (`juanmoscoso3`, `juanmoscoso@unicauca.edu.co`). Trabaja solo lo que esta lista dice. No reescribas RF6 ni las cabeceras de Nginx. Haz commits en git con TU identidad ya configurada en la máquina; no cambies `git config`. Mensajes en español, concretos, uno por bloque lógico.
+Eres Juan Esteban Moscoso (`juanmoscoso3`, `juanmoscoso@unicauca.edu.co`). Tu compañero Andrés Obando (`PiPeSiTo21`, `andresfobando@unicauca.edu.co`) ya hizo la otra mitad del desarrollo del tercer corte. Tú haces solo lo de esta lista. No reescribas su código, no cambies `git config` y no le pidas al agente que haga el commit por ti: los commits tienen que salir de tu máquina, con tu usuario, en español y separados por tema.
 
-## Qué ya está hecho (no lo toques salvo para enganchar RF7)
+## Reparto
 
-Monolito modular Spring Boot 3.4 / Java 17 en `backend`, Angular 19 en `frontend`, Keycloak 26 y PostgreSQL 16 en `docker-compose.yml`.
+- Andrés: RF6 (cancelar con justificación y dos días), cabeceras OWASP en Nginx, API del reporte RF7 y el workflow de GitHub Actions.
+- Tú: la pantalla del reporte gráfico y el despliegue en la nube.
 
-Historias ya operativas: RF1 listado por médico y fecha, RF2 agendar, RF3 configuración de disponibilidad, RF4 CSV, RF5 citas por cédula, reagendar, marcar atendida, JWT con Keycloak (`SecurityConfig`, realm en `keycloak/`).
+## Qué ya está y no debes rehacer
 
-RF6, hecho en este corte:
+Stack: Spring Boot 3.4 / Java 17, Angular 19, Keycloak 26, PostgreSQL 16. Se levanta con `docker compose up --build -d`. Usuarios demo, clave `demo1234`: `admin`, `agendador`, `ana.medico`, `carlos.medico`, `juan.paciente`, `maria.paciente`. API `http://localhost:8080`, frontend `http://localhost:4200`, Keycloak `http://localhost:8180`.
 
-- `Cita.cancelar(String justificacion, LocalDate hoy)` exige texto no vacío (máximo 500) y que la fecha de la cita sea al menos `hoy + 2` días. Códigos: `CANCELACION_SIN_JUSTIFICACION`, `CANCELACION_JUSTIFICACION_LARGA`, `CANCELACION_FUERA_DE_PLAZO` (este último responde 409; está en `NucleoExceptionHandler.CONFLICTO`).
-- `PUT /api/citas/{id}/cancelacion` recibe `CancelarCitaCommand` con `justificacion`.
-- Columna `citas.justificacion_cancelacion`. El DTO trae `justificacionCancelacion`.
-- Pantallas `agenda` y `agendar` piden la justificación antes de llamar al caso de uso.
-- Pruebas: `CitaTest`, `GestionarCitaServiceTest`, `CitaPersistenciaIntegracionTest` (`@DataJpaTest`) y `FlujoAgendamientoTest.rf6CancelacionExigeJustificacionYDosDias`.
-- `mvn test` quedó en 153 pruebas, 0 fallos.
-- OWASP: `frontend/nginx.conf` ya envía CSP, `X-Frame-Options: DENY`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` y `server_tokens off`. No lo reviertas. El informe del hallazgo (11 oct 2026, alertas ZAP 10038 y 10020, A05) está en `seguridad-owasp/` y redactado dentro de `Entregables tercer corte/Documento-de-arquitectura-tercer-corte.docx`.
+RF6 ya cancela con `PUT /api/citas/{id}/cancelacion` y cuerpo `{ "justificacion": "..." }`. Sin texto responde 400. Con menos de dos días responde 409 `CANCELACION_FUERA_DE_PLAZO`.
 
-Estilo que debes copiar: paquetes `dominio` / `aplicacion/puertos` / `aplicacion/servicio` / `infraestructura`. El controlador no contiene la regla. Los módulos se hablan por fachada (`CitasModuleFacade`, `DisponibilidadModuleFacade`, `PersonasModuleFacade`). En Angular: puerto, caso de uso, adaptador HTTP, página. Errores de dominio nuevos se agregan en `frontend/src/app/infrastructure/http/error-dominio.mapper.ts`.
+El reporte ya existe en el backend. No crees otro endpoint.
 
-Arranque local: `docker compose up --build -d`. Usuarios demo, clave `demo1234`: `admin`, `agendador`, `ana.medico`, `carlos.medico`, `juan.paciente`, `maria.paciente`. API `http://localhost:8080`, frontend `http://localhost:4200`, Keycloak `http://localhost:8180`.
+`GET /api/citas/reporte?anio=2026`
 
-## Lo que tienes que implementar
+- Roles: `MEDICO` y `ADMINISTRADOR`. Un paciente recibe 403. Sin token, 401.
+- Año fuera de 2000–2100: 400, código `ANIO_REPORTE_INVALIDO`.
+- Respuesta:
 
-### 1. RF7 — reporte gráfico de citas por mes y por médico, filtrado por año
+```json
+{
+  "anio": 2026,
+  "medicos": [
+    {
+      "medicoId": 1,
+      "medicoNombre": "Ana",
+      "cantidadesPorMes": [0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      "total": 4
+    }
+  ]
+}
+```
 
-Historia: como médico/terapista quiero ver la cantidad de citas por mes y por médico para un año elegido.
+`cantidadesPorMes` siempre tiene 12 números. El índice 0 es enero. Un mes sin citas vale 0. Si nadie tuvo citas ese año, `medicos` llega vacío. Los nombres ya vienen resueltos. Cuenta programadas, atendidas y canceladas juntas.
 
-Backend, mismo estilo hexagonal:
+Pruebas que ya pasan y no debes romper: `GenerarReporteCitasServiceTest` y `FlujoAgendamientoTest.rf7ReporteCuentaCitasPorMes`. `mvn test` tiene que seguir en verde.
 
-- Caso de uso nuevo, por ejemplo `GenerarReporteCitasUseCase` / `GenerarReporteCitasService`, dentro del módulo citas.
-- Consulta en el repositorio (método en `CitaRepository` y en `SpringDataCitaJpaRepository`) que agrupe por médico y por mes las citas cuya `fecha` cae en el año pedido. Cuenta todas las citas de ese año (programadas, atendidas y canceladas) y devuelve también el desglose por estado si te queda natural; el gráfico principal es la cantidad total.
-- Incluye los doce meses. Si un médico no tiene citas en un mes, ese mes va en 0. No omitas el mes.
-- Endpoint `GET /api/citas/reporte?anio=2026`. Valida el año (por ejemplo 2000–2100). Respuesta JSON estable, con nombres de médico resueltos por `CatalogoMedicosPort` (no consultes el repositorio de personas desde citas).
-- Seguridad en `SecurityConfig`: `MEDICO` y `ADMINISTRADOR`. Un médico ve el reporte de todos los médicos del año (la historia pide comparar por médico). No abras el endpoint a anónimo.
-- Prueba unitaria del servicio con un repositorio doble: un año con citas en marzo y ninguna en enero produce 0 en enero y el conteo correcto en marzo.
-- Prueba de sistema o de aceptación en la línea de `FlujoAgendamientoTest`: crea dos citas en meses distintos del mismo año, llama al endpoint con JWT y comprueba las cantidades. Puede vivir en esa clase o en una clase nueva `@SpringBootTest` + `@AutoConfigureMockMvc` con `app.seed.enabled=false`.
+El pipeline está en `.github/workflows/ci.yml`. En cada push y pull request corre `mvn test` y `ng build`. En `main`, si eso pasa, construye la imagen Docker del backend. No borres esos jobs. Si el despliegue necesita un paso, agrégalo al job `publicar`, después del build, usando secretos de GitHub. No pongas contraseñas en el archivo.
 
-Frontend:
+OWASP: `frontend/nginx.conf` ya envía CSP, `X-Frame-Options: DENY` y el resto de cabeceras. No las quites. Si publicas el frontend como archivos estáticos, copia esas mismas cabeceras.
 
-- Ruta nueva, por ejemplo `/reporte`, visible para médico y administrador (`rolGuard`, igual que las otras rutas de `app.routes.ts`). Enlázala desde el panel del médico y del administrador.
-- Pantalla con un selector de año (por defecto el año actual) y un gráfico de barras agrupadas: eje X los doce meses, una serie por médico, eje Y la cantidad. No hay librería de gráficos en `package.json`. Usa una dependencia liviana y mantenida, o SVG propio si queda legible. No pegues un canvas ilegible.
-- Estados de carga, vacío y error con los mismos átomos (`ui-spinner`, `ui-alert`, `ui-empty-state`).
-- El caso de uso Angular llama al puerto; el adaptador HTTP arma la URL. No pongas `HttpClient` en la página.
+Estilo del frontend: puerto, caso de uso, adaptador HTTP, página. La página no usa `HttpClient` directo. Los textos de error van en `frontend/src/app/infrastructure/http/error-dominio.mapper.ts`. Agrega ahí `ANIO_REPORTE_INVALIDO`.
 
-### 2. CI/CD
+## 1. Pantalla del reporte
 
-El documento de arquitectura (sección 9) ya fija el diseño. El workflow debe coincidir con esa sección, no inventar otro flujo.
+- Ruta `/reporte`, título claro, `authGuard` y `accionGuard`.
+- En `frontend/src/app/domain/auth/permisos.ts` suma la acción `'reporte'` al tipo `AccionUi` y concédesela solo a `ADMINISTRADOR` y `MEDICO`.
+- En `app.routes.ts` registra la ruta con `data: { accion: 'reporte' }`.
+- En el catálogo de `panel.page.ts` agrega la tarjeta, con ruta `/reporte`, visible en el panel del médico y del administrador.
+- La pantalla tiene un selector de año (por defecto el año actual) y un gráfico de barras agrupadas: eje X los doce meses, una serie por médico, eje Y la cantidad. No hay librería de gráficos en `package.json`. Usa SVG propio o una dependencia liviana. Tiene que leerse: meses, nombres y cantidades.
+- Estados de carga, vacío y error con `ui-spinner`, `ui-empty-state` y `ui-alert`, igual que la agenda.
+- Al cambiar el año se vuelve a consultar el mismo endpoint. No calcules los meses en el navegador: pinta lo que devuelve la API.
 
-Crea `.github/workflows/ci.yml`:
+Comprueba con `ana.medico` / `demo1234`: entra al reporte, ve los doce meses y al cambiar el año la gráfica cambia. `npx ng build` tiene que pasar.
 
-- Disparo: `push` y `pull_request`.
-- Job backend: Ubuntu, Temurin 17, `mvn -B test` en `backend`.
-- Job frontend: Ubuntu, Node 22, `npm ci` y `npx ng build` en `frontend`.
-- Job de despliegue: solo si la rama es `main` y los dos jobs anteriores pasaron. Construye la imagen del backend con el `Dockerfile` existente. El paso que publica en el proveedor puede quedar preparado con secretos (`NEON_DATABASE_URL`, token del proveedor, issuer de Keycloak) y un comentario corto de qué variable falta. No subas contraseñas al repositorio. No uses `--no-verify`.
+## 2. Despliegue en la nube
 
-### 3. Despliegue en la nube
+Sigue la sección 10 del documento `Entregables tercer corte/Documento-de-arquitectura-tercer-corte.docx`:
 
-Sigue la sección 10 del documento de arquitectura:
-
-- Frontend: build de Angular detrás de las mismas cabeceras de `nginx.conf` (si el destino es Cloudflare Pages, copia esas cabeceras a `_headers`; si es el contenedor, el `nginx.conf` actual ya basta).
+- Frontend: build de Angular, con las mismas cabeceras de `nginx.conf`.
 - API: imagen del `Dockerfile` de `backend`, perfil `docker`, `APP_SECURITY_PROVIDER=keycloak`.
-- Postgres: Neon plan gratuito. La URL solo por variable de entorno.
-- Keycloak: contenedor con el realm `keycloak/realm-piedraazul.json`. El issuer público tiene que ser la URL que el navegador y la API van a usar.
+- Postgres: Neon, plan gratuito. La URL solo por variable de entorno.
+- Keycloak: contenedor con `keycloak/realm-piedraazul.json`. El issuer público tiene que ser la URL que van a usar el navegador y la API.
 
-Cuando quede publicado, agrega la URL real al documento de arquitectura, en la sección 12, en una frase. No inventes la URL antes de tenerla. Si el proveedor gratuito pide tarjeta y no puedes crear la cuenta, deja el workflow de integración y pruebas funcionando, documenta en el commit qué proveedor intentaste y qué bloqueó el alta, y no simules un despliegue.
+Cuando esté publicado, escribe la URL real en la sección 12 de ese documento, en una frase. No inventes la dirección. Si el proveedor pide tarjeta y no puedes crear la cuenta, no simules el despliegue: deja constancia en tu commit de qué proveedor intentaste y qué te bloqueó. El workflow de pruebas ya funciona sin esa cuenta.
 
-### 4. Qué no hace falta rehacer
+## Commits
 
-No reescribas el documento entero. No muevas RF6. No quites las pruebas que ya pasan. No pegues código PlantUML en el Word. Si cambias el contrato del reporte respecto a lo descrito arriba, actualiza la historia RF7 del Word para que el criterio de aceptación siga siendo verdad.
+Dos commits tuyos, como mínimo:
 
-## Definición de terminado
+1. La pantalla del reporte.
+2. El despliegue, o la constancia de por qué el proveedor no dejó publicar.
 
-- `mvn test` en verde, incluyendo la prueba nueva de RF7.
-- `npx ng build` en verde.
-- Un médico, con `ana.medico` / `demo1234`, abre el reporte, cambia el año y ve los doce meses.
-- El workflow de GitHub existe y el job de pruebas no despliega en un pull request.
-- Commits tuyos, con mensajes que digan por qué (reporte, pipeline, despliegue), no un único commit gigante llamado "cambios".
-
-El documento para el docente ya está en `Entregables tercer corte/Documento-de-arquitectura-tercer-corte.docx`. La guía para capturar Jira o Trello está al lado, `Guia-planificacion-Jira-o-Trello.docx`. Esas capturas las puede tomar cualquiera de los dos; no bloquean tu código.
+No un solo commit llamado "cambios". No incluyas `node_modules`.

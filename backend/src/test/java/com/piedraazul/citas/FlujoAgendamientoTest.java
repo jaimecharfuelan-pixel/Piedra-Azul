@@ -215,6 +215,36 @@ class FlujoAgendamientoTest {
     }
 
     @Test
+    @DisplayName("RF7 el reporte anual trae doce meses y cuenta las citas del médico")
+    void rf7ReporteCuentaCitasPorMes() throws Exception {
+        configurarVentana(8);
+        configurarHorarioTodosLosDias(LocalDate.now(), "08:00", "12:00", 30, 0);
+
+        LocalDate dia = LocalDate.now().plusDays(2);
+        agendarEn(dia, "08:00", "08:30").andExpect(status().isCreated());
+        agendarEn(dia, "09:00", "09:30").andExpect(status().isCreated());
+
+        mvc.perform(get("/api/citas/reporte").param("anio", "1999"))
+                .andExpect(status().isUnauthorized());
+
+        mvc.perform(get("/api/citas/reporte")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(tokenMedico))
+                        .param("anio", "1999"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.codigo").value("ANIO_REPORTE_INVALIDO"));
+
+        mvc.perform(get("/api/citas/reporte")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(tokenMedico))
+                        .param("anio", String.valueOf(dia.getYear())))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.anio").value(dia.getYear()))
+                .andExpect(jsonPath("$.medicos[0].medicoId").value(medicoId))
+                .andExpect(jsonPath("$.medicos[0].cantidadesPorMes.length()").value(12))
+                .andExpect(jsonPath("$.medicos[0].cantidadesPorMes[" + (dia.getMonthValue() - 1) + "]").value(2))
+                .andExpect(jsonPath("$.medicos[0].total").value(2));
+    }
+
+    @Test
     @DisplayName("el descanso entre citas reduce la cantidad de franjas ofrecidas")
     void descansoEntreCitasSeparaLasFranjas() throws Exception {
         configurarVentana(4);

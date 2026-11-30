@@ -39,4 +39,7 @@ public interface CitaRepository {
      * una cita concreta, para que al reagendar no choque consigo misma.
      */
     boolean existeSolapamiento(Long medicoId, LocalDate fecha, TimeRange rango, Long citaIdExcluida);
+
+    /** RF7: conteo por médico y mes dentro del rango, inclusive. */
+    List<ConteoMensual> contarPorMesEntre(LocalDate desde, LocalDate hasta);
 }

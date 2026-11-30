@@ -161,7 +161,7 @@ function cuerpo(figs) {
   add(titulo('1. Introducción', 1));
   add(parrafo('Este documento describe la arquitectura del sistema de reserva de citas de la Clínica Piedra Azul al cierre del tercer corte. Reúne las historias de las tres iteraciones, la evaluación de los prototipos, la planificación de los sprints, el modelo C4, las vistas 4+1, los patrones que ya están en el código, el diseño de integración y despliegue continuo, el diseño de la nube y la evidencia de seguridad y de pruebas.'));
   add(parrafo('Piedra Azul es un monolito modular. El navegador usa una aplicación Angular 19. La API es Spring Boot 3.4 sobre Java 17. Los datos viven en PostgreSQL 16 y la identidad la emite Keycloak 26. En el computador del equipo todo eso se levanta con docker compose.'));
-  add(parrafo('Al momento de cerrar este documento, el repositorio implementa las historias de la primera y la segunda iteración, el reagendamiento, la cancelación con anticipación y justificación (RF6), la autenticación JWT y la corrección de las cabeceras que reportó OWASP ZAP. El reporte gráfico (RF7), el archivo de pipeline y la publicación en la nube están diseñados aquí y forman la mitad de implementación que continúa en el repositorio.'));
+  add(parrafo('Al momento de cerrar este documento, el repositorio implementa las historias de la primera y la segunda iteración, el reagendamiento, la cancelación con anticipación y justificación (RF6), la autenticación JWT, la corrección de las cabeceras que reportó OWASP ZAP, el endpoint del reporte anual (RF7) y el workflow de integración continua. La pantalla del gráfico y la publicación en la nube siguen el diseño de las secciones 9 y 10.'));
 
   add(titulo('2. Historias de usuario', 1));
   add(parrafo('Las historias cubren las tres iteraciones. Los criterios se pueden comprobar en la interfaz o en las pruebas automáticas. RF6 y RF7 son las historias nuevas del tercer corte.'));
@@ -210,7 +210,7 @@ function cuerpo(figs) {
     [
       ['1. Agenda base', '26 a 28 de septiembre de 2026', 'Módulos, pantallas de agenda y registro, prototipo RF1–RF3, pruebas unitarias.', 'Andrés Obando, Juan Esteban Moscoso, Jaime Andrés Charfuelan, Daniel Vidal'],
       ['2. Consulta y seguridad', '9 a 13 de octubre de 2026', 'CSV, cédula, Keycloak, ZAP baseline, diagramas SAD.', 'Daniel Vidal y Jaime Andrés Charfuelan'],
-      ['3. Cierre del curso', 'Desde el 29 de noviembre de 2026', 'RF6 y cabeceras de seguridad ya están en el código. RF7, el pipeline y la nube siguen el diseño de este documento.', 'Andrés Obando en RF6. Juan Esteban Moscoso en la mitad restante.'],
+      ['3. Cierre del curso', 'Desde el 29 de noviembre de 2026', 'RF6, cabeceras, API del reporte y el workflow ya están en el código. Faltan la pantalla del gráfico y la publicación en la nube.', 'Andrés Obando en RF6, la API del reporte y el pipeline. Juan Esteban Moscoso en la pantalla y el despliegue.'],
     ],
     [1600, 2200, 3238, 2600],
   ));
@@ -284,7 +284,7 @@ function cuerpo(figs) {
     ],
     [1400, 4200, 4038],
   ));
-  add(parrafo('La base de la pirámide es ancha a propósito: la regla de los dos días se prueba en el objeto Cita sin subir el contexto de Spring. La prueba de sistema no repite esa tabla de decisión; comprueba que la regla sale por HTTP y que la franja se libera. Falta la prueba de sistema del reporte RF7, porque esa historia todavía no está en el código.', { before: 160 }));
+  add(parrafo('La base de la pirámide es ancha a propósito: la regla de los dos días se prueba en el objeto Cita sin subir el contexto de Spring. La prueba de sistema no repite esa tabla de decisión; comprueba que la regla sale por HTTP y que la franja se libera. El reporte anual tiene su prueba unitaria y su prueba de sistema en FlujoAgendamientoTest.', { before: 160 }));
 
   add(titulo('9. Diseño de CI/CD', 1));
   add(parrafo('El pipeline tiene tres responsabilidades y un solo disparador. Cada push y cada pull request integran el código y ejecutan las pruebas. Solo un push a main, con esas pruebas en verde, construye las imágenes y las publica. Si mvn test o ng build fallan, el despliegue no arranca.'));
@@ -298,7 +298,7 @@ function cuerpo(figs) {
     ],
     [2000, 4838, 2800],
   ));
-  add(parrafo('Los secretos (URL de la base, clave del cliente de Keycloak y token del proveedor) viven en los secretos del repositorio, no en el archivo del workflow. El workflow todavía no está commiteado: es parte de la implementación restante y debe seguir esta tabla para que el documento y el repositorio coincidan.', { before: 160 }));
+  add(parrafo('Los secretos (URL de la base, clave del cliente de Keycloak y token del proveedor) viven en los secretos del repositorio, no en el archivo del workflow. El archivo .github/workflows/ci.yml ejecuta las pruebas y construye la imagen del backend en main. La publicación en el proveedor gratuito es el paso que sigue, sin cambiar las dos primeras etapas.', { before: 160 }));
 
   add(titulo('10. Diseño del despliegue en la nube', 1));
   add(parrafo('El despliegue de producción repite los contenedores del compose y cambia el host. Se eligieron servicios con plan gratuito para no pedir tarjeta en la medida de lo posible. La URL pública se escribe en el repositorio cuando el despliegue quede hecho; inventarla aquí dejaría una dirección falsa.'));
@@ -330,18 +330,18 @@ function cuerpo(figs) {
   add(titulo('12. Repositorio', 1));
   add(parrafo('El código, las pruebas y este diseño viven en el repositorio Git del equipo:'));
   add(centro('https://github.com/jaimecharfuelan-pixel/Piedra-Azul', { bold: true, after: 160 }));
-  add(parrafo('La rama de trabajo es main. Los commits del tercer corte distinguen la cancelación RF6, ya integrada por Andrés Obando, de la mitad que continúa Juan Esteban Moscoso: reporte gráfico, pipeline y despliegue. El documento no reemplaza ese historial.'));
+  add(parrafo('La rama de trabajo es main. Andrés Obando integra la cancelación RF6, la API del reporte y el pipeline. Juan Esteban Moscoso integra la pantalla del gráfico y el despliegue en la nube. El documento no reemplaza ese historial.'));
 
   add(titulo('13. Trazabilidad del tercer corte', 1));
   add(tabla(
     ['Entregable del enunciado', 'Dónde queda'],
     [
       ['RF6, cancelación con dos días y justificación', 'Dominio Cita, caso de uso, PUT /api/citas/{id}/cancelacion, columna justificacion_cancelacion, pantallas Agenda y Agendar, pruebas de la sección 8.'],
-      ['RF7, reporte por mes, médico y año', 'Historia, criterio de aceptación y componente Citas. La pantalla y el endpoint son la implementación restante.'],
+      ['RF7, reporte por mes, médico y año', 'GET /api/citas/reporte ya devuelve los doce meses por médico. La pantalla del gráfico es la parte que sigue.'],
       ['JWT con Keycloak', 'Contenedor Keycloak, SecurityConfig y el flujo de login ya operativos desde el segundo corte.'],
       ['OWASP ZAP, dos vulnerabilidades y corrección', 'Sección 7. Evidencia del 11 de octubre de 2026 y corrección en frontend/nginx.conf.'],
       ['Pirámide con integración, sistema y aceptación', 'Sección 8. Ejecución del 29 de noviembre de 2026, 153 pruebas en verde.'],
-      ['CI/CD y nube', 'Secciones 9 y 10. Diseño listo para el workflow y para el proveedor gratuito.'],
+      ['CI/CD y nube', 'El workflow está en .github/workflows/ci.yml. La sección 10 describe el proveedor; la URL pública se escribe cuando el despliegue quede hecho.'],
       ['Salud del backend', 'Sección 11. /actuator/health y el healthcheck de compose.'],
     ],
     [3200, 6438],
@@ -403,7 +403,7 @@ function guia() {
     ['Columnas', 'Usa tres columnas por sprint, o un solo tablero con las columnas Por hacer, En curso y Hecho y etiquetas Sprint 1, Sprint 2 y Sprint 3. No mezcles historias de cortes distintos sin etiqueta.'],
     ['Tarjetas del sprint 1', 'Crea tarjetas para RF1 listado por médico y fecha, RF2 agendamiento web, RF3 configuración de disponibilidad, prototipo de esas tres pantallas y pruebas unitarias del dominio. Márcalas Hecho. La fecha del historial es 26 a 28 de septiembre de 2026.'],
     ['Tarjetas del sprint 2', 'Crea tarjetas para RF4 exportar CSV, RF5 consulta por cédula, reagendamiento, Keycloak JWT, informe OWASP ZAP y diagramas SAD. Márcalas Hecho. La fecha del historial es 9 a 13 de octubre de 2026.'],
-    ['Tarjetas del sprint 3', 'Crea RF6 cancelación con dos días y justificación (Hecho), corrección de cabeceras CSP y clickjacking (Hecho), RF7 reporte gráfico por mes y médico (Por hacer, responsable Juan Esteban Moscoso), workflow de GitHub Actions (Por hacer, mismo responsable) y despliegue en la nube (Por hacer, mismo responsable).'],
+    ['Tarjetas del sprint 3', 'Crea RF6 cancelación con dos días y justificación (Hecho, Andrés Obando), corrección de cabeceras CSP y clickjacking (Hecho, Andrés Obando), API del reporte anual y workflow de GitHub Actions (Hecho, Andrés Obando), pantalla del gráfico RF7 (Por hacer, Juan Esteban Moscoso) y despliegue en la nube (Por hacer, Juan Esteban Moscoso).'],
     ['Criterios en la tarjeta', 'En cada tarjeta pega el criterio de aceptación de la sección 2 del documento de arquitectura. En RF6 escribe: sin justificación se rechaza; con menos de dos días se rechaza; con dos días o más queda CANCELADA y la franja se libera.'],
     ['Captura legible', 'Amplía el navegador al 100 por ciento. Muestra el nombre del tablero, las columnas y el texto de las tarjetas sin recortar. Toma una captura por sprint, no una sola imagen diminuta de los tres. Formato PNG.'],
     ['Insertar en el documento', 'Sustituye la figura 1 del documento de arquitectura por esas tres capturas, con pie de figura. No dejes un recuadro vacío ni el texto de una plantilla. Si una tarjeta no se lee al imprimir, acércala y vuelve a capturar.'],
@@ -422,8 +422,9 @@ function guia() {
       [
         ['RF6. Cancelar con justificación y dos días', 'Hecho', 'Andrés Obando'],
         ['Corregir CSP y anti-clickjacking en Nginx', 'Hecho', 'Andrés Obando'],
-        ['RF7. Reporte gráfico por mes, médico y año', 'Por hacer', 'Juan Esteban Moscoso'],
-        ['GitHub Actions: prueba y despliegue', 'Por hacer', 'Juan Esteban Moscoso'],
+        ['RF7. API del reporte anual', 'Hecho', 'Andrés Obando'],
+        ['GitHub Actions: pruebas y build', 'Hecho', 'Andrés Obando'],
+        ['RF7. Pantalla del gráfico', 'Por hacer', 'Juan Esteban Moscoso'],
         ['Publicar frontend, API, Postgres y Keycloak', 'Por hacer', 'Juan Esteban Moscoso'],
       ],
       [4200, 2800, 2638],

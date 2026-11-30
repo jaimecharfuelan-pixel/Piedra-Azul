@@ -3,6 +3,7 @@ package com.piedraazul.citas.infraestructura.rest;
 import com.piedraazul.citas.aplicacion.puertos.entrada.ConsultarCitasPorCedulaUseCase;
 import com.piedraazul.citas.aplicacion.puertos.entrada.ConsultarHistorialUseCase;
 import com.piedraazul.citas.aplicacion.puertos.entrada.ExportarCitasCsvUseCase;
+import com.piedraazul.citas.aplicacion.puertos.entrada.GenerarReporteCitasUseCase;
 import com.piedraazul.citas.aplicacion.puertos.entrada.GestionarCitaUseCase;
 import com.piedraazul.citas.aplicacion.puertos.entrada.ListarCitasPorMedicoUseCase;
 import com.piedraazul.citas.dominio.OrdenCitas;
@@ -12,6 +13,7 @@ import com.piedraazul.citas.infraestructura.dto.CitaResponseDTO;
 import com.piedraazul.citas.infraestructura.dto.ConsultaResponseDTO;
 import com.piedraazul.citas.infraestructura.dto.HistorialCitasPorCedulaResponseDTO;
 import com.piedraazul.citas.infraestructura.dto.ListadoCitasResponseDTO;
+import com.piedraazul.citas.infraestructura.dto.ReporteCitasAnualDTO;
 import com.piedraazul.citas.infraestructura.dto.MarcarAtendidaCommand;
 import com.piedraazul.citas.infraestructura.dto.ReagendarCitaCommand;
 import com.piedraazul.identidad.infraestructura.security.SesionActual;
@@ -50,6 +52,7 @@ public class CitaController {
     private final ConsultarHistorialUseCase consultarHistorialUseCase;
     private final ExportarCitasCsvUseCase exportarCitasCsvUseCase;
     private final ConsultarCitasPorCedulaUseCase consultarCitasPorCedulaUseCase;
+    private final GenerarReporteCitasUseCase generarReporteCitasUseCase;
     private final SesionActual sesion;
 
     public CitaController(
@@ -58,6 +61,7 @@ public class CitaController {
             ConsultarHistorialUseCase consultarHistorialUseCase,
             ExportarCitasCsvUseCase exportarCitasCsvUseCase,
             ConsultarCitasPorCedulaUseCase consultarCitasPorCedulaUseCase,
+            GenerarReporteCitasUseCase generarReporteCitasUseCase,
             SesionActual sesion
     ) {
         this.gestionarCitaUseCase = gestionarCitaUseCase;
@@ -65,6 +69,7 @@ public class CitaController {
         this.consultarHistorialUseCase = consultarHistorialUseCase;
         this.exportarCitasCsvUseCase = exportarCitasCsvUseCase;
         this.consultarCitasPorCedulaUseCase = consultarCitasPorCedulaUseCase;
+        this.generarReporteCitasUseCase = generarReporteCitasUseCase;
         this.sesion = sesion;
     }
 
@@ -125,7 +130,13 @@ public class CitaController {
         return consultarCitasPorCedulaUseCase.ejecutar(cedula);
     }
 
-    @GetMapping("/{citaId}")
+    /** RF7: doce meses por médico. El año fuera de rango responde 400. */
+    @GetMapping("/reporte")
+    public ReporteCitasAnualDTO reporte(@RequestParam int anio) {
+        return generarReporteCitasUseCase.generar(anio);
+    }
+
+    @GetMapping("/{citaId:\\d+}")
     public CitaResponseDTO buscarPorId(@PathVariable Long citaId) {
         CitaResponseDTO cita = gestionarCitaUseCase.buscarPorId(citaId);
         if (sesion.tieneRol(RolUsuario.PACIENTE)) {

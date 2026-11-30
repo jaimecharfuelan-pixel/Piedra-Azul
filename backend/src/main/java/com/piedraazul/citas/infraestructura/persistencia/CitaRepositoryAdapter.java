@@ -1,6 +1,7 @@
 package com.piedraazul.citas.infraestructura.persistencia;
 
 import com.piedraazul.citas.aplicacion.puertos.salida.CitaRepository;
+import com.piedraazul.citas.aplicacion.puertos.salida.ConteoMensual;
 import com.piedraazul.citas.dominio.Cita;
 import com.piedraazul.citas.dominio.OrdenCitas;
 import com.piedraazul.nucleo.dominio.EstadoCita;
@@ -104,6 +105,24 @@ public class CitaRepositoryAdapter implements CitaRepository {
                 rango.getHoraFin(),
                 citaIdExcluida
         ) > 0;
+    }
+
+    @Override
+    public List<ConteoMensual> contarPorMesEntre(
+            LocalDate desde,
+            LocalDate hasta
+    ) {
+        return jpa.contarPorMedicoYMes(desde, hasta).stream()
+                .map(CitaRepositoryAdapter::aConteo)
+                .toList();
+    }
+
+    private static ConteoMensual aConteo(Object[] fila) {
+        return new ConteoMensual(
+                ((Number) fila[0]).longValue(),
+                ((Number) fila[1]).intValue(),
+                ((Number) fila[2]).longValue()
+        );
     }
 
     /**

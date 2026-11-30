@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+      - name: Pruebas del backend
+        working-directory: backend
+        run: mvn -B test
+
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Compilar el frontend
+        working-directory: frontend
+        run: npm ci && npx ng build
+
+  publicar:
+    needs: [backend, frontend]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construir la imagen del backend
+        working-directory: backend
+        run: docker build -t piedraazul-backend .
+      - name: Publicación en la nube
+        run: |
+          echo "La imagen se construyó. La publicación en el proveedor gratuito la completa el despliegue del proyecto."
+          echo "No se usan secretos en este paso."

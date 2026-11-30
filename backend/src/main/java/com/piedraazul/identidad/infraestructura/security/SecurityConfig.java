@@ -93,6 +93,8 @@ public class SecurityConfig {
                         .hasAnyRole(ADMIN, AGENDADOR, MEDICO)
                         .requestMatchers(HttpMethod.GET, "/api/citas/exportacion")
                         .hasAnyRole(AGENDADOR, MEDICO)
+                        .requestMatchers(HttpMethod.GET, "/api/citas/reporte")
+                        .hasAnyRole(ADMIN, MEDICO)
                         .requestMatchers(HttpMethod.GET, "/api/citas/paciente/cedula/**")
                         .hasAnyRole(AGENDADOR, MEDICO)
                         .requestMatchers(HttpMethod.GET, "/api/citas/paciente/**")

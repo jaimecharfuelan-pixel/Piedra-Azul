@@ -78,4 +78,15 @@ interface SpringDataCitaJpaRepository extends JpaRepository<CitaJpaEntity, Long>
             @Param("horaFin") LocalTime horaFin,
             @Param("citaIdExcluida") Long citaIdExcluida
     );
+
+    @Query("""
+            select c.medicoId, month(c.fecha), count(c)
+            from CitaJpaEntity c
+            where c.fecha >= :desde and c.fecha <= :hasta
+            group by c.medicoId, month(c.fecha)
+            """)
+    List<Object[]> contarPorMedicoYMes(
+            @Param("desde") LocalDate desde,
+            @Param("hasta") LocalDate hasta
+    );
 }

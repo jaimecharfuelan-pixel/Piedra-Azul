@@ -342,7 +342,7 @@ function tablero() {
   const sprints = [
     ['Sprint 1 · 26 a 28 sep 2026', ['Módulos de dominio', 'Agenda y franjas', 'Prototipo RF1–RF3', 'Pruebas unitarias']],
     ['Sprint 2 · 9 a 13 oct 2026', ['CSV y cédula', 'Keycloak y JWT', 'OWASP ZAP', 'Diagramas SAD']],
-    ['Sprint 3 · nov 2026', ['RF6 cancelación', 'Cabeceras OWASP', 'RF7 reporte', 'CI/CD y nube']],
+    ['Sprint 3 · nov 2026', ['RF6 cancelación', 'API del reporte y CI', 'Pantalla del reporte', 'Despliegue en la nube']],
   ];
   sprints.forEach((sprint, i) => {
     const x = 40 + i * 380;
