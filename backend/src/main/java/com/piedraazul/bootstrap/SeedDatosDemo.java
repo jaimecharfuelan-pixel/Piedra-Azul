@@ -251,6 +251,7 @@ public class SeedDatosDemo implements ApplicationRunner {
         for (Long citaId : paraCancelar) {
             try {
                 citas.cancelar(citaId, new CancelarCitaCommand(
+                        com.piedraazul.citas.dominio.MotivoCancelacion.OTRO,
                         "Cancelación de demostración: el paciente avisó que no podrá asistir."
                 ));
             } catch (RuntimeException ex) {

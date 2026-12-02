@@ -58,6 +58,37 @@
         <ui-button type="submit" [cargando]="guardandoVentana()">Guardar ventana</ui-button>
       </div>
     </form>
+
+    <form class="pz-tarjeta" [formGroup]="formPlazo" (ngSubmit)="guardarPlazo()">
+      <h2 class="pz-tarjeta__titulo">Plazo de cancelación</h2>
+      <p class="pz-tarjeta__ayuda">
+        Horas mínimas de anticipación para que un paciente cancele. El valor queda guardado y
+        la siguiente cancelación ya lo usa, sin volver a desplegar. Por defecto, 48 horas.
+      </p>
+      <div class="configuracion__ventana">
+        <ui-field
+          etiqueta="Horas de anticipación"
+          controlId="plazo-horas"
+          [requerido]="true"
+          ayuda="Entre 0 y 720 horas."
+          [error]="
+            formPlazo.controls.horas.touched && formPlazo.controls.horas.invalid
+              ? 'Indica un número entre 0 y 720'
+              : null
+          "
+        >
+          <input
+            id="plazo-horas"
+            type="number"
+            class="pz-control"
+            min="0"
+            max="720"
+            formControlName="horas"
+          />
+        </ui-field>
+        <ui-button type="submit" [cargando]="guardandoPlazo()">Guardar plazo</ui-button>
+      </div>
+    </form>
   } @else {
     @if (configuracion(); as config) {
       <div class="pz-tarjeta">

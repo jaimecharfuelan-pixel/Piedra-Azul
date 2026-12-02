@@ -34,6 +34,7 @@ import { ConfiguracionSistema } from '../../../domain/models/configuracion-siste
 import { ErrorDominio } from '../../../domain/models/error-dominio.model';
 import { EstadoCita } from '../../../domain/models/estado-cita.enum';
 import { Medico } from '../../../domain/models/medico.model';
+import { MOTIVOS_CANCELACION, MotivoCancelacion } from '../../../domain/models/motivo-cancelacion';
 import { Paciente } from '../../../domain/models/paciente.model';
 import { SlotDisponible, claveSlot } from '../../../domain/models/slot-disponible.model';
 import { slotsToFullCalendarEvents } from '../../../infrastructure/calendar/fullcalendar.mapper';
@@ -107,6 +108,8 @@ export class AgendarPageComponent implements OnInit {
   readonly registrando = signal(false);
   readonly mostrandoRegistro = signal(false);
   readonly citaACancelar = signal<Cita | null>(null);
+  readonly motivosCancelacion = MOTIVOS_CANCELACION;
+  readonly motivoCancelacion = signal<MotivoCancelacion>('VIAJE');
   readonly justificacionCancelacion = signal('');
   readonly errorJustificacion = signal<string | null>(null);
 
@@ -336,6 +339,7 @@ export class AgendarPageComponent implements OnInit {
 
   pedirCancelacion(cita: Cita): void {
     this.aviso.set(null);
+    this.motivoCancelacion.set('VIAJE');
     this.justificacionCancelacion.set('');
     this.errorJustificacion.set(null);
     this.citaACancelar.set(cita);
@@ -352,14 +356,15 @@ export class AgendarPageComponent implements OnInit {
     if (!cita) {
       return;
     }
-    const justificacion = this.justificacionCancelacion().trim();
-    if (!justificacion) {
-      this.errorJustificacion.set('Escribe la justificación de la cancelación.');
+    const motivo = this.motivoCancelacion();
+    const detalle = this.justificacionCancelacion().trim();
+    if (motivo === 'OTRO' && !detalle) {
+      this.errorJustificacion.set('Si eliges Otro, escribe el motivo.');
       return;
     }
     this.errorJustificacion.set(null);
     this.procesando.set(true);
-    this.cancelarCita.execute(cita.id, justificacion).subscribe({
+    this.cancelarCita.execute(cita.id, motivo, motivo === 'OTRO' ? detalle : null).subscribe({
       next: () => {
         this.aviso.set(`Se canceló tu cita del ${cita.fecha} a las ${cita.horaInicio}.`);
         this.cerrarCancelacion();

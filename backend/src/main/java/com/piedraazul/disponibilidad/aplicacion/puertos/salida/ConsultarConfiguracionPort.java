@@ -12,6 +12,9 @@ public interface ConsultarConfiguracionPort {
 
     int obtenerVentanaSemanas();
 
+    /** Horas mínimas de anticipación para cancelar, leídas en cada solicitud. */
+    int obtenerHorasAnticipacionCancelacion();
+
     /**
      * @throws com.piedraazul.nucleo.dominio.excepciones.ReglaDeNegocioException
      *         con código {@code MEDICO_NO_DISPONIBLE} si el médico no tiene horario vigente esa fecha

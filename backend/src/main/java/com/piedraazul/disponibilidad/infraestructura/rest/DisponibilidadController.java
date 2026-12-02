@@ -4,6 +4,7 @@ import com.piedraazul.disponibilidad.aplicacion.puertos.entrada.ConfigurarPeriod
 import com.piedraazul.disponibilidad.aplicacion.puertos.entrada.ConfigurarVentanaAgendamientoUseCase;
 import com.piedraazul.disponibilidad.aplicacion.puertos.entrada.ConsultarDisponibilidadUseCase;
 import com.piedraazul.disponibilidad.aplicacion.puertos.entrada.ConsultarPeriodosDisponibilidadUseCase;
+import com.piedraazul.disponibilidad.infraestructura.dto.ActualizarPlazoCancelacionCommand;
 import com.piedraazul.disponibilidad.infraestructura.dto.ActualizarVentanaCommand;
 import com.piedraazul.disponibilidad.infraestructura.dto.ConfigurarPeriodoCommand;
 import com.piedraazul.disponibilidad.infraestructura.dto.ConfiguracionSistemaResponseDTO;
@@ -60,6 +61,13 @@ public class DisponibilidadController {
     @PutMapping("/configuracion")
     public ConfiguracionSistemaResponseDTO actualizarVentana(@Valid @RequestBody ActualizarVentanaCommand comando) {
         return configurarVentanaUseCase.ejecutar(comando.semanas());
+    }
+
+    @PutMapping("/configuracion/plazo-cancelacion")
+    public ConfiguracionSistemaResponseDTO actualizarPlazoCancelacion(
+            @Valid @RequestBody ActualizarPlazoCancelacionCommand comando
+    ) {
+        return configurarVentanaUseCase.actualizarPlazoCancelacion(comando.horas());
     }
 
     @PostMapping("/periodos")

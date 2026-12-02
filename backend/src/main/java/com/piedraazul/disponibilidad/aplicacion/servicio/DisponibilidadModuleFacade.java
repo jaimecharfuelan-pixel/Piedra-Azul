@@ -28,6 +28,11 @@ public class DisponibilidadModuleFacade implements ConsultarConfiguracionPort {
     }
 
     @Override
+    public int obtenerHorasAnticipacionCancelacion() {
+        return disponibilidadRepository.obtenerConfiguracionSistema().getHorasAnticipacionCancelacion();
+    }
+
+    @Override
     public PeriodoDisponibilidadRef obtenerPeriodoVigente(Long medicoId, LocalDate fecha) {
         return disponibilidadRepository.buscarPeriodoVigente(medicoId, fecha)
                 .orElseThrow(() -> ReglaDeNegocioException.de(

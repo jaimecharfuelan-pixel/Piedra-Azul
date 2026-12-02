@@ -36,13 +36,18 @@ class CitaPersistenciaIntegracionTest {
                 fecha,
                 new TimeRange(LocalTime.of(9, 0), LocalTime.of(9, 30))
         );
-        cita.cancelar("Cambio de ciudad por trabajo", fecha.minusDays(3));
+        cita.cancelar(
+                com.piedraazul.citas.dominio.MotivoCancelacion.TRABAJO,
+                null,
+                fecha.atTime(9, 0).minusHours(48),
+                48
+        );
 
         Cita guardada = repositorio.guardar(cita);
         Cita leida = repositorio.buscarPorId(guardada.getId()).orElseThrow();
 
         assertEquals(EstadoCita.CANCELADA, leida.getEstado());
-        assertEquals("Cambio de ciudad por trabajo", leida.getJustificacionCancelacion());
+        assertEquals("Trabajo", leida.getJustificacionCancelacion());
         assertTrue(leida.getId() != null && leida.getId() > 0);
     }
 }

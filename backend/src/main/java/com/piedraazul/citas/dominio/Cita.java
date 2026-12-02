@@ -5,6 +5,7 @@ import com.piedraazul.nucleo.dominio.TimeRange;
 import com.piedraazul.nucleo.dominio.excepciones.ReglaDeNegocioException;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Objects;
 
 /**
@@ -12,12 +13,10 @@ import java.util.Objects;
  *
  * <p>Ciclo de vida: nace PROGRAMADA y desde ahí puede pasar a CANCELADA o a
  * ATENDIDA. Ninguno de esos dos estados finales se puede volver a modificar.
- * Cancelar (RF6) exige justificación y al menos dos días de anticipación.</p>
+ * Cancelar (RF6, CR-01) exige un motivo de la lista y las horas de
+ * anticipación que el administrador tenga configuradas en ese momento.</p>
  */
 public class Cita {
-
-    /** Anticipación mínima, en días calendario, para cancelar (RF6). */
-    public static final int DIAS_MINIMOS_CANCELACION = 2;
 
     public static final int JUSTIFICACION_MAXIMO = 500;
 
@@ -68,20 +67,51 @@ public class Cita {
     }
 
     /**
-     * RF6: el paciente libera la franja. La justificación es obligatoria y la
-     * fecha de la cita tiene que estar al menos a {@link #DIAS_MINIMOS_CANCELACION}
-     * días de {@code hoy} (ese día inclusive).
+     * Libera la franja. El plazo no está fijo: {@code horasMinimas} llega de la
+     * configuración vigente. La cita cabe si su inicio no es anterior a
+     * {@code ahora} más esas horas.
      */
-    public void cancelar(String justificacion, LocalDate hoy) {
+    public void cancelar(MotivoCancelacion motivo, String detalle, LocalDateTime ahora, int horasMinimas) {
         exigirProgramada("cancelar");
-        if (hoy == null) {
+        if (ahora == null) {
             throw ReglaDeNegocioException.de("CANCELACION_FECHA_OBLIGATORIA", "La fecha de referencia es obligatoria");
         }
-        String texto = justificacion == null ? "" : justificacion.trim();
+        if (horasMinimas < 0) {
+            throw ReglaDeNegocioException.de(
+                    "PLAZO_CANCELACION_INVALIDO",
+                    "El plazo de cancelación no puede ser negativo"
+            );
+        }
+        if (motivo == null) {
+            throw ReglaDeNegocioException.de(
+                    "CANCELACION_SIN_JUSTIFICACION",
+                    "Elige un motivo: Viaje, Salud, Trabajo u Otro"
+            );
+        }
+        String texto = textoDeMotivo(motivo, detalle);
+        LocalDateTime inicio = fecha.atTime(rango.getHoraInicio());
+        LocalDateTime limite = ahora.plusHours(horasMinimas);
+        if (inicio.isBefore(limite)) {
+            throw ReglaDeNegocioException.de(
+                    "CANCELACION_FUERA_DE_PLAZO",
+                    "Solo se puede cancelar si faltan al menos " + horasMinimas
+                            + " horas. El plazo vigente es de " + horasMinimas
+                            + " horas y la cita es el " + fecha + " a las " + rango.getHoraInicio()
+            );
+        }
+        this.justificacionCancelacion = texto;
+        this.estado = EstadoCita.CANCELADA;
+    }
+
+    private static String textoDeMotivo(MotivoCancelacion motivo, String detalle) {
+        if (motivo != MotivoCancelacion.OTRO) {
+            return motivo.etiqueta();
+        }
+        String texto = detalle == null ? "" : detalle.trim();
         if (texto.isEmpty()) {
             throw ReglaDeNegocioException.de(
                     "CANCELACION_SIN_JUSTIFICACION",
-                    "La cancelación requiere una justificación"
+                    "Si eliges Otro, escribe el motivo"
             );
         }
         if (texto.length() > JUSTIFICACION_MAXIMO) {
@@ -90,17 +120,7 @@ public class Cita {
                     "La justificación no puede superar " + JUSTIFICACION_MAXIMO + " caracteres"
             );
         }
-        LocalDate limite = hoy.plusDays(DIAS_MINIMOS_CANCELACION);
-        if (fecha.isBefore(limite)) {
-            throw ReglaDeNegocioException.de(
-                    "CANCELACION_FUERA_DE_PLAZO",
-                    "Solo se puede cancelar con al menos " + DIAS_MINIMOS_CANCELACION
-                            + " días de anticipación. Esta cita es el " + fecha
-                            + " y hoy es " + hoy
-            );
-        }
-        this.justificacionCancelacion = texto;
-        this.estado = EstadoCita.CANCELADA;
+        return texto;
     }
 
     public void reagendar(LocalDate nuevaFecha, TimeRange nuevoRango) {

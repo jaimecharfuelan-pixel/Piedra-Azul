@@ -4,6 +4,7 @@ import com.piedraazul.citas.aplicacion.puertos.salida.CitaRepository;
 import com.piedraazul.citas.aplicacion.puertos.salida.ConsultaRepository;
 import com.piedraazul.citas.dominio.Cita;
 import com.piedraazul.citas.dominio.Consulta;
+import com.piedraazul.citas.dominio.MotivoCancelacion;
 import com.piedraazul.citas.infraestructura.dto.AgendarCitaCommand;
 import com.piedraazul.citas.infraestructura.dto.CancelarCitaCommand;
 import com.piedraazul.citas.infraestructura.dto.ReagendarCitaCommand;
@@ -111,29 +112,45 @@ class GestionarCitaServiceTest {
     }
 
     @Test
-    void cancelaUnaCitaProgramadaConDosDiasDeAnticipacion() {
-        LocalDate dentroDePlazo = HOY.plusDays(2);
+    void cancelaCuandoFaltanLasHorasConfiguradas() {
+        LocalDate dentroDePlazo = HOY.plusDays(3);
         Cita cita = Cita.reconstituir(4L, 2L, 1L, dentroDePlazo, rango(), EstadoCita.PROGRAMADA);
         when(citaRepository.buscarPorId(4L)).thenReturn(Optional.of(cita));
         when(citaRepository.guardar(any())).thenAnswer(inv -> inv.getArgument(0));
+        when(consultarConfiguracionPort.obtenerHorasAnticipacionCancelacion()).thenReturn(48);
         nombres();
 
-        var dto = servicio.cancelar(4L, new CancelarCitaCommand("No podré asistir"));
+        var dto = servicio.cancelar(4L, new CancelarCitaCommand(MotivoCancelacion.VIAJE, null));
 
         assertEquals(EstadoCita.CANCELADA, dto.estado());
-        assertEquals("No podré asistir", dto.justificacionCancelacion());
+        assertEquals("Viaje", dto.justificacionCancelacion());
     }
 
     @Test
-    void noCancelaSiLaCitaEsMañana() {
+    void noCancelaSiFaltanMenosHorasQueElPlazoVigente() {
         Cita cita = Cita.reconstituir(4L, 2L, 1L, MANANA, rango(), EstadoCita.PROGRAMADA);
         when(citaRepository.buscarPorId(4L)).thenReturn(Optional.of(cita));
+        when(consultarConfiguracionPort.obtenerHorasAnticipacionCancelacion()).thenReturn(48);
 
         ReglaDeNegocioException ex = assertThrows(
                 ReglaDeNegocioException.class,
-                () -> servicio.cancelar(4L, new CancelarCitaCommand("Aviso tarde"))
+                () -> servicio.cancelar(4L, new CancelarCitaCommand(MotivoCancelacion.SALUD, null))
         );
         assertEquals("CANCELACION_FUERA_DE_PLAZO", ex.getCodigo());
+    }
+
+    @Test
+    void unPlazoMasCortoPermiteCancelarLaMismaCita() {
+        Cita cita = Cita.reconstituir(4L, 2L, 1L, MANANA, rango(), EstadoCita.PROGRAMADA);
+        when(citaRepository.buscarPorId(4L)).thenReturn(Optional.of(cita));
+        when(citaRepository.guardar(any())).thenAnswer(inv -> inv.getArgument(0));
+        when(consultarConfiguracionPort.obtenerHorasAnticipacionCancelacion()).thenReturn(12);
+        nombres();
+
+        var dto = servicio.cancelar(4L, new CancelarCitaCommand(MotivoCancelacion.OTRO, "Turno de trabajo"));
+
+        assertEquals(EstadoCita.CANCELADA, dto.estado());
+        assertEquals("Turno de trabajo", dto.justificacionCancelacion());
     }
 
     @Test

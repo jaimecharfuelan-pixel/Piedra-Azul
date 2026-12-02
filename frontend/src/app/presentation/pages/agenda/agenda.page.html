@@ -163,21 +163,35 @@
   >
     @if (accion() === 'cancelar') {
       <ui-field
-        etiqueta="Justificación"
-        controlId="dialogo-justificacion"
+        etiqueta="Motivo"
+        controlId="dialogo-motivo"
         [requerido]="true"
-        ayuda="Obligatoria. La cita debe estar al menos a 2 días de hoy."
+        ayuda="Viaje, Salud, Trabajo u Otro. Si eliges Otro, escribe el motivo."
         [error]="errorJustificacion()"
       >
-        <textarea
-          id="dialogo-justificacion"
+        <select
+          id="dialogo-motivo"
           class="pz-control"
-          maxlength="500"
-          rows="3"
-          [value]="justificacionCancelacion()"
-          (input)="justificacionCancelacion.set($any($event.target).value)"
-        ></textarea>
+          [value]="motivoCancelacion()"
+          (change)="motivoCancelacion.set($any($event.target).value)"
+        >
+          @for (motivo of motivosCancelacion; track motivo.valor) {
+            <option [value]="motivo.valor">{{ motivo.etiqueta }}</option>
+          }
+        </select>
       </ui-field>
+      @if (motivoCancelacion() === 'OTRO') {
+        <ui-field etiqueta="Motivo" controlId="dialogo-justificacion" [requerido]="true">
+          <textarea
+            id="dialogo-justificacion"
+            class="pz-control"
+            maxlength="500"
+            rows="3"
+            [value]="justificacionCancelacion()"
+            (input)="justificacionCancelacion.set($any($event.target).value)"
+          ></textarea>
+        </ui-field>
+      }
     }
 
     @if (accion() === 'atender') {

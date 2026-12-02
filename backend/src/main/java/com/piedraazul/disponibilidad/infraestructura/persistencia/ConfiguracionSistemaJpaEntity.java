@@ -1,5 +1,6 @@
 package com.piedraazul.disponibilidad.infraestructura.persistencia;
 
+import com.piedraazul.disponibilidad.dominio.ConfiguracionSistema;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -20,12 +21,21 @@ public class ConfiguracionSistemaJpaEntity {
     @Column(name = "ventana_semanas", nullable = false)
     private int ventanaSemanas;
 
+    /** Nulo en bases ya creadas: el dominio lo lee como 48 horas. */
+    @Column(name = "horas_anticipacion_cancelacion")
+    private Integer horasAnticipacionCancelacion;
+
     protected ConfiguracionSistemaJpaEntity() {
     }
 
     public ConfiguracionSistemaJpaEntity(Long id, int ventanaSemanas) {
+        this(id, ventanaSemanas, ConfiguracionSistema.HORAS_CANCELACION_POR_DEFECTO);
+    }
+
+    public ConfiguracionSistemaJpaEntity(Long id, int ventanaSemanas, int horasAnticipacionCancelacion) {
         this.id = id;
         this.ventanaSemanas = ventanaSemanas;
+        this.horasAnticipacionCancelacion = horasAnticipacionCancelacion;
     }
 
     public Long getId() {
@@ -42,5 +52,13 @@ public class ConfiguracionSistemaJpaEntity {
 
     public void setVentanaSemanas(int ventanaSemanas) {
         this.ventanaSemanas = ventanaSemanas;
+    }
+
+    public Integer getHorasAnticipacionCancelacion() {
+        return horasAnticipacionCancelacion;
+    }
+
+    public void setHorasAnticipacionCancelacion(Integer horasAnticipacionCancelacion) {
+        this.horasAnticipacionCancelacion = horasAnticipacionCancelacion;
     }
 }

@@ -9,6 +9,9 @@ public interface ConfigurarVentanaAgendamientoUseCase {
 
     ConfiguracionSistemaResponseDTO ejecutar(int semanas);
 
+    /** CR-01: el administrador cambia las horas mínimas para cancelar. */
+    ConfiguracionSistemaResponseDTO actualizarPlazoCancelacion(int horas);
+
     /** Lectura de la configuración actual para precargar el formulario. */
     ConfiguracionSistemaResponseDTO consultar();
 }

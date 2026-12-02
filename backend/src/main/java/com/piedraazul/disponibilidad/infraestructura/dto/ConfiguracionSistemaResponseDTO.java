@@ -12,6 +12,7 @@ import java.time.LocalDate;
 public record ConfiguracionSistemaResponseDTO(
         Long id,
         int ventanaSemanas,
+        int horasAnticipacionCancelacion,
         LocalDate agendamientoDesde,
         LocalDate agendamientoHasta
 ) {

@@ -17,31 +17,53 @@ public class ConfiguracionSistema {
     public static final int VENTANA_MAXIMA_SEMANAS = 52;
     public static final int VENTANA_POR_DEFECTO_SEMANAS = 4;
 
+    /** CR-01: anticipación mínima para cancelar, en horas. */
+    public static final int HORAS_CANCELACION_POR_DEFECTO = 48;
+    public static final int HORAS_CANCELACION_MINIMAS = 0;
+    public static final int HORAS_CANCELACION_MAXIMAS = 720;
+
     private Long id;
     private int ventanaSemanas;
+    private int horasAnticipacionCancelacion;
 
-    private ConfiguracionSistema(Long id, int ventanaSemanas) {
+    private ConfiguracionSistema(Long id, int ventanaSemanas, int horasAnticipacionCancelacion) {
         this.id = id;
         this.ventanaSemanas = validarVentana(ventanaSemanas);
+        this.horasAnticipacionCancelacion = validarHoras(horasAnticipacionCancelacion);
     }
 
     /**
      * Valor inicial usado cuando todavía no se ha configurado nada.
      */
     public static ConfiguracionSistema porDefecto() {
-        return new ConfiguracionSistema(ID_UNICO, VENTANA_POR_DEFECTO_SEMANAS);
+        return new ConfiguracionSistema(ID_UNICO, VENTANA_POR_DEFECTO_SEMANAS, HORAS_CANCELACION_POR_DEFECTO);
     }
 
     public static ConfiguracionSistema reconstituir(Long id, int ventanaSemanas) {
-        return new ConfiguracionSistema(id, ventanaSemanas);
+        return reconstituir(id, ventanaSemanas, HORAS_CANCELACION_POR_DEFECTO);
+    }
+
+    public static ConfiguracionSistema reconstituir(Long id, int ventanaSemanas, Integer horasAnticipacionCancelacion) {
+        int horas = horasAnticipacionCancelacion == null
+                ? HORAS_CANCELACION_POR_DEFECTO
+                : horasAnticipacionCancelacion;
+        return new ConfiguracionSistema(id, ventanaSemanas, horas);
     }
 
     public void actualizarVentana(int semanas) {
         this.ventanaSemanas = validarVentana(semanas);
     }
 
+    public void actualizarHorasAnticipacionCancelacion(int horas) {
+        this.horasAnticipacionCancelacion = validarHoras(horas);
+    }
+
     public int getVentanaSemanas() {
         return ventanaSemanas;
+    }
+
+    public int getHorasAnticipacionCancelacion() {
+        return horasAnticipacionCancelacion;
     }
 
     public Long getId() {
@@ -71,5 +93,16 @@ public class ConfiguracionSistema {
             );
         }
         return semanas;
+    }
+
+    private static int validarHoras(int horas) {
+        if (horas < HORAS_CANCELACION_MINIMAS || horas > HORAS_CANCELACION_MAXIMAS) {
+            throw ReglaDeNegocioException.de(
+                    "PLAZO_CANCELACION_INVALIDO",
+                    "El plazo de cancelación debe estar entre " + HORAS_CANCELACION_MINIMAS
+                            + " y " + HORAS_CANCELACION_MAXIMAS + " horas"
+            );
+        }
+        return horas;
     }
 }

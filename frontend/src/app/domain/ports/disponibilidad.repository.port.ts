@@ -14,6 +14,8 @@ export abstract class DisponibilidadRepositoryPort {
 
   abstract actualizarVentana(semanas: number): Observable<ConfiguracionSistema>;
 
+  abstract actualizarPlazoCancelacion(horas: number): Observable<ConfiguracionSistema>;
+
   abstract configurarPeriodo(
     comando: ConfigurarPeriodoCommand
   ): Observable<PeriodoDisponibilidad>;

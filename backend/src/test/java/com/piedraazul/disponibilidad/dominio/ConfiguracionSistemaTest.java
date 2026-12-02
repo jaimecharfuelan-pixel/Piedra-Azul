@@ -21,7 +21,24 @@ class ConfiguracionSistemaTest {
         ConfiguracionSistema config = ConfiguracionSistema.porDefecto();
 
         assertEquals(ConfiguracionSistema.VENTANA_POR_DEFECTO_SEMANAS, config.getVentanaSemanas());
+        assertEquals(ConfiguracionSistema.HORAS_CANCELACION_POR_DEFECTO, config.getHorasAnticipacionCancelacion());
         assertEquals(ConfiguracionSistema.ID_UNICO, config.getId());
+    }
+
+    @Test
+    @DisplayName("el plazo de cancelación cambia dentro del rango y aplica al leerlo")
+    void actualizaElPlazoDeCancelacion() {
+        ConfiguracionSistema config = ConfiguracionSistema.porDefecto();
+
+        config.actualizarHorasAnticipacionCancelacion(24);
+        assertEquals(24, config.getHorasAnticipacionCancelacion());
+
+        config.actualizarHorasAnticipacionCancelacion(72);
+        assertEquals(72, config.getHorasAnticipacionCancelacion());
+
+        assertEquals("PLAZO_CANCELACION_INVALIDO",
+                assertThrows(ReglaDeNegocioException.class, () -> config.actualizarHorasAnticipacionCancelacion(-1)).getCodigo());
+        assertEquals(72, config.getHorasAnticipacionCancelacion());
     }
 
     @Test

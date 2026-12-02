@@ -34,6 +34,14 @@ public class ConfigurarVentanaAgendamientoService implements ConfigurarVentanaAg
     }
 
     @Override
+    public ConfiguracionSistemaResponseDTO actualizarPlazoCancelacion(int horas) {
+        ConfiguracionSistema config = disponibilidadRepository.obtenerConfiguracionSistema();
+        config.actualizarHorasAnticipacionCancelacion(horas);
+        ConfiguracionSistema guardada = disponibilidadRepository.guardarConfiguracionSistema(config);
+        return DisponibilidadMapper.toDto(guardada, LocalDate.now(clock));
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public ConfiguracionSistemaResponseDTO consultar() {
         return DisponibilidadMapper.toDto(

@@ -17,6 +17,7 @@ import { Cita, ListadoCitas } from '../../../domain/models/cita.model';
 import { ErrorDominio } from '../../../domain/models/error-dominio.model';
 import { EstadoCita } from '../../../domain/models/estado-cita.enum';
 import { Medico } from '../../../domain/models/medico.model';
+import { MOTIVOS_CANCELACION, MotivoCancelacion } from '../../../domain/models/motivo-cancelacion';
 import {
   CampoOrdenable,
   OrdenCitas,
@@ -97,6 +98,8 @@ export class AgendaPageComponent implements OnInit {
   readonly accion = signal<AccionPendiente | null>(null);
   readonly procesando = signal(false);
   readonly observaciones = signal('');
+  readonly motivosCancelacion = MOTIVOS_CANCELACION;
+  readonly motivoCancelacion = signal<MotivoCancelacion>('VIAJE');
   readonly justificacionCancelacion = signal('');
   readonly errorJustificacion = signal<string | null>(null);
   readonly slotsReagendar = signal<readonly SlotDisponible[]>([]);
@@ -225,6 +228,7 @@ export class AgendaPageComponent implements OnInit {
   // --- Acciones sobre una cita -------------------------------------------
 
   pedirCancelar(cita: Cita): void {
+    this.motivoCancelacion.set('VIAJE');
     this.justificacionCancelacion.set('');
     this.errorJustificacion.set(null);
     this.abrirAccion(cita, 'cancelar');
@@ -314,7 +318,7 @@ export class AgendaPageComponent implements OnInit {
     }
     switch (this.accion()) {
       case 'cancelar':
-        return `La franja de ${cita.horaInicio} a ${cita.horaFin} del ${cita.fecha} volverá a quedar disponible. Solo se puede cancelar con al menos 2 días de anticipación y una justificación.`;
+        return `La franja de ${cita.horaInicio} a ${cita.horaFin} del ${cita.fecha} volverá a quedar disponible. El plazo mínimo es el que el administrador tenga configurado, en horas.`;
       case 'atender':
         return `Se creará la entrada del historial de ${cita.pacienteNombre}. La cita quedará cerrada y ya no se podrá modificar.`;
       case 'reagendar':
@@ -347,14 +351,15 @@ export class AgendaPageComponent implements OnInit {
   }
 
   private ejecutarCancelar(cita: Cita): void {
-    const justificacion = this.justificacionCancelacion().trim();
-    if (!justificacion) {
-      this.errorJustificacion.set('Escribe la justificación de la cancelación.');
+    const motivo = this.motivoCancelacion();
+    const detalle = this.justificacionCancelacion().trim();
+    if (motivo === 'OTRO' && !detalle) {
+      this.errorJustificacion.set('Si eliges Otro, escribe el motivo.');
       this.procesando.set(false);
       return;
     }
     this.errorJustificacion.set(null);
-    this.cancelarCita.execute(cita.id, justificacion).subscribe({
+    this.cancelarCita.execute(cita.id, motivo, motivo === 'OTRO' ? detalle : null).subscribe({
       next: () =>
         this.terminar(`Se canceló la cita de ${cita.pacienteNombre} (${cita.horaInicio}).`),
       error: (err: unknown) => this.fallar(err),

@@ -72,6 +72,7 @@ public class SecurityConfig {
 
                         // Disponibilidad
                         .requestMatchers(HttpMethod.PUT, "/api/disponibilidad/configuracion").hasRole(ADMIN)
+                        .requestMatchers(HttpMethod.PUT, "/api/disponibilidad/configuracion/plazo-cancelacion").hasRole(ADMIN)
                         .requestMatchers(HttpMethod.POST, "/api/disponibilidad/periodos")
                         .hasAnyRole(ADMIN, AGENDADOR, MEDICO)
                         .requestMatchers(HttpMethod.GET, "/api/disponibilidad/periodos")

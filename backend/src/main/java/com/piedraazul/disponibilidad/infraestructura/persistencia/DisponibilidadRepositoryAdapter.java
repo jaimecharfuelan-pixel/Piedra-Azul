@@ -26,7 +26,11 @@ public class DisponibilidadRepositoryAdapter implements DisponibilidadRepository
     @Override
     public ConfiguracionSistema obtenerConfiguracionSistema() {
         return configuracionJpa.findById(ConfiguracionSistema.ID_UNICO)
-                .map(entity -> ConfiguracionSistema.reconstituir(entity.getId(), entity.getVentanaSemanas()))
+                .map(entity -> ConfiguracionSistema.reconstituir(
+                        entity.getId(),
+                        entity.getVentanaSemanas(),
+                        entity.getHorasAnticipacionCancelacion()
+                ))
                 .orElseGet(ConfiguracionSistema::porDefecto);
     }
 
@@ -38,8 +42,13 @@ public class DisponibilidadRepositoryAdapter implements DisponibilidadRepository
                         config.getVentanaSemanas()
                 ));
         entity.setVentanaSemanas(config.getVentanaSemanas());
+        entity.setHorasAnticipacionCancelacion(config.getHorasAnticipacionCancelacion());
         ConfiguracionSistemaJpaEntity guardada = configuracionJpa.save(entity);
-        return ConfiguracionSistema.reconstituir(guardada.getId(), guardada.getVentanaSemanas());
+        return ConfiguracionSistema.reconstituir(
+                guardada.getId(),
+                guardada.getVentanaSemanas(),
+                guardada.getHorasAnticipacionCancelacion()
+        );
     }
 
     @Override

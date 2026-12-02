@@ -66,8 +66,8 @@ export class CitaHttpAdapter extends CitaRepositoryPort {
     return this.http.post<Cita>(BASE, comando);
   }
 
-  cancelar(citaId: number, justificacion: string): Observable<Cita> {
-    return this.http.put<Cita>(`${BASE}/${citaId}/cancelacion`, { justificacion });
+  cancelar(citaId: number, motivo: string, detalle: string | null): Observable<Cita> {
+    return this.http.put<Cita>(`${BASE}/${citaId}/cancelacion`, { motivo, detalle });
   }
 
   reagendar(citaId: number, comando: ReagendarCitaCommand): Observable<Cita> {

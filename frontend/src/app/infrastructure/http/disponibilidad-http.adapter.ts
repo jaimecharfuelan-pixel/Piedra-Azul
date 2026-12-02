@@ -23,6 +23,10 @@ export class DisponibilidadHttpAdapter extends DisponibilidadRepositoryPort {
     return this.http.put<ConfiguracionSistema>(`${BASE}/configuracion`, { semanas });
   }
 
+  actualizarPlazoCancelacion(horas: number): Observable<ConfiguracionSistema> {
+    return this.http.put<ConfiguracionSistema>(`${BASE}/configuracion/plazo-cancelacion`, { horas });
+  }
+
   configurarPeriodo(comando: ConfigurarPeriodoCommand): Observable<PeriodoDisponibilidad> {
     return this.http.post<PeriodoDisponibilidad>(`${BASE}/periodos`, comando);
   }

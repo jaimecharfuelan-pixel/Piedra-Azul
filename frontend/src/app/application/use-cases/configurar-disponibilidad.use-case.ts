@@ -27,6 +27,16 @@ export class ActualizarVentanaAgendamientoUseCase {
   }
 }
 
+/** CR-01: horas mínimas para cancelar. El siguiente intento ya usa el valor nuevo. */
+@Injectable({ providedIn: 'root' })
+export class ActualizarPlazoCancelacionUseCase {
+  private readonly repositorio = inject(DisponibilidadRepositoryPort);
+
+  execute(horas: number): Observable<ConfiguracionSistema> {
+    return this.repositorio.actualizarPlazoCancelacion(horas);
+  }
+}
+
 /** RF3: días, franja horaria, duración de la cita y descanso entre citas. */
 @Injectable({ providedIn: 'root' })
 export class ConfigurarPeriodoDisponibilidadUseCase {

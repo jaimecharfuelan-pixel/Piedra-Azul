@@ -159,11 +159,10 @@ class FlujoAgendamientoTest {
         mvc.perform(put("/api/citas/" + primeraCita + "/cancelacion")
                         .header(HttpHeaders.AUTHORIZATION, bearer(tokenAdmin))
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"justificacion\":\"El paciente avisó con anticipación que no puede asistir\"}"))
+                        .content("{\"motivo\":\"VIAJE\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.estado").value("CANCELADA"))
-                .andExpect(jsonPath("$.justificacionCancelacion")
-                        .value("El paciente avisó con anticipación que no puede asistir"));
+                .andExpect(jsonPath("$.justificacionCancelacion").value("Viaje"));
 
         assertEquals(7, cantidadDeSlots(), "cancelar libera la franja de las 08:00 pero sigue ocupada la de las 09:00");
 
@@ -184,13 +183,13 @@ class FlujoAgendamientoTest {
         mvc.perform(put("/api/citas/" + segundaCita + "/cancelacion")
                         .header(HttpHeaders.AUTHORIZATION, bearer(tokenAdmin))
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"justificacion\":\"Intento sobre una cita ya atendida\"}"))
+                        .content("{\"motivo\":\"SALUD\"}"))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.codigo").value("CITA_NO_MODIFICABLE"));
     }
 
     @Test
-    @DisplayName("RF6 aceptación: cancelar exige justificación y dos días de anticipación")
+    @DisplayName("CR-01: el plazo en horas se configura y la justificación sale de la lista")
     void rf6CancelacionExigeJustificacionYDosDias() throws Exception {
         configurarVentana(4);
         configurarHorarioTodosLosDias(hoyClinica(), "08:00", "12:00", 30, 0);
@@ -210,14 +209,42 @@ class FlujoAgendamientoTest {
         mvc.perform(put("/api/citas/" + citaProxima + "/cancelacion")
                         .header(HttpHeaders.AUTHORIZATION, bearer(tokenAdmin))
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"justificacion\":\"Quiero cancelar mañana\"}"))
+                        .content("{\"motivo\":\"OTRO\",\"detalle\":\"Quiero cancelar mañana\"}"))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.codigo").value("CANCELACION_FUERA_DE_PLAZO"));
 
         mvc.perform(put("/api/citas/" + citaATiempo + "/cancelacion")
                         .header(HttpHeaders.AUTHORIZATION, bearer(tokenAdmin))
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"justificacion\":\"Viaje familiar confirmado\"}"))
+                        .content("{\"motivo\":\"OTRO\",\"detalle\":\"   \"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.codigo").value("CANCELACION_SIN_JUSTIFICACION"));
+
+        mvc.perform(put("/api/disponibilidad/configuracion/plazo-cancelacion")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(tokenAdmin))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"horas\":1}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.horasAnticipacionCancelacion").value(1));
+
+        mvc.perform(put("/api/citas/" + citaProxima + "/cancelacion")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(tokenAdmin))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"motivo\":\"TRABAJO\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.estado").value("CANCELADA"))
+                .andExpect(jsonPath("$.justificacionCancelacion").value("Trabajo"));
+
+        mvc.perform(put("/api/disponibilidad/configuracion/plazo-cancelacion")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(tokenAdmin))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"horas\":48}"))
+                .andExpect(status().isOk());
+
+        mvc.perform(put("/api/citas/" + citaATiempo + "/cancelacion")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(tokenAdmin))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"motivo\":\"VIAJE\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.estado").value("CANCELADA"));
     }

@@ -276,7 +276,7 @@
     titulo="Cancelar la cita"
     [mensaje]="
       citaACancelar()
-        ? 'Se liberará la franja del ' + citaACancelar()!.fecha + ' a las ' + citaACancelar()!.horaInicio + '. Solo se puede cancelar con al menos 2 días de anticipación.'
+        ? 'Se liberará la franja del ' + citaACancelar()!.fecha + ' a las ' + citaACancelar()!.horaInicio + '. Hace falta el plazo en horas que el administrador tenga configurado.'
         : ''
     "
     textoConfirmar="Sí, cancelar"
@@ -286,11 +286,28 @@
     (cancelado)="cerrarCancelacion()"
   >
     <ui-field
-      etiqueta="Justificación"
+      etiqueta="Motivo"
+      controlId="motivo-paciente"
+      [requerido]="true"
+      ayuda="Viaje, Salud, Trabajo u Otro. Si eliges Otro, escribe el motivo."
+      [error]="errorJustificacion()"
+    >
+      <select
+        id="motivo-paciente"
+        class="pz-control"
+        [value]="motivoCancelacion()"
+        (change)="motivoCancelacion.set($any($event.target).value)"
+      >
+        @for (motivo of motivosCancelacion; track motivo.valor) {
+          <option [value]="motivo.valor">{{ motivo.etiqueta }}</option>
+        }
+      </select>
+    </ui-field>
+    @if (motivoCancelacion() === 'OTRO') {
+    <ui-field
+      etiqueta="Motivo"
       controlId="justificacion-paciente"
       [requerido]="true"
-      ayuda="Cuéntanos por qué no podrás asistir. Máximo 500 caracteres."
-      [error]="errorJustificacion()"
     >
       <textarea
         id="justificacion-paciente"
@@ -301,5 +318,6 @@
         (input)="justificacionCancelacion.set($any($event.target).value)"
       ></textarea>
     </ui-field>
+    }
   </pz-confirm-dialog>
 </section>

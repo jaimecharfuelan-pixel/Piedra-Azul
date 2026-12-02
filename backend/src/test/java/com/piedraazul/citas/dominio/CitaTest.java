@@ -7,6 +7,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -37,31 +38,73 @@ class CitaTest {
     }
 
     @Test
-    @DisplayName("cancelar con dos días de anticipación y justificación pasa la cita a CANCELADA")
+    @DisplayName("cancelar con el plazo configurado y un motivo de la lista pasa la cita a CANCELADA")
     void cancelar() {
         Cita cita = citaNueva();
+        LocalDateTime ahora = FECHA.atTime(8, 0).minusHours(48);
 
-        cita.cancelar("No podré asistir por un viaje", FECHA.minusDays(2));
+        cita.cancelar(MotivoCancelacion.VIAJE, null, ahora, 48);
 
         assertEquals(EstadoCita.CANCELADA, cita.getEstado());
-        assertEquals("No podré asistir por un viaje", cita.getJustificacionCancelacion());
+        assertEquals("Viaje", cita.getJustificacionCancelacion());
         assertFalse(cita.estaProgramada());
     }
 
     @Test
-    @DisplayName("no cancela si faltan menos de dos días o no hay justificación")
+    @DisplayName("la misma cita cabe o no según las horas configuradas")
+    void elPlazoSeEvaluaEnHoras() {
+        LocalDateTime ahora = FECHA.atTime(8, 0).minusHours(30);
+
+        Cita conTreinta = citaNueva();
+        conTreinta.cancelar(MotivoCancelacion.SALUD, null, ahora, 24);
+        assertEquals(EstadoCita.CANCELADA, conTreinta.getEstado());
+
+        Cita conCuarentaYOcho = citaNueva();
+        ReglaDeNegocioException fuera = assertThrows(
+                ReglaDeNegocioException.class,
+                () -> conCuarentaYOcho.cancelar(MotivoCancelacion.SALUD, null, ahora, 48)
+        );
+        assertEquals("CANCELACION_FUERA_DE_PLAZO", fuera.getCodigo());
+        assertTrue(fuera.getMessage().contains("48 horas"));
+
+        Cita conSetentaYDos = citaNueva();
+        assertEquals("CANCELACION_FUERA_DE_PLAZO", assertThrows(
+                ReglaDeNegocioException.class,
+                () -> conSetentaYDos.cancelar(MotivoCancelacion.TRABAJO, null, ahora, 72)
+        ).getCodigo());
+    }
+
+    @Test
+    @DisplayName("Otro exige texto y un motivo de la lista no")
+    void otroExigeDetalle() {
+        Cita sinDetalle = citaNueva();
+        LocalDateTime ahora = FECHA.atTime(8, 0).minusHours(48);
+
+        assertEquals("CANCELACION_SIN_JUSTIFICACION", assertThrows(
+                ReglaDeNegocioException.class,
+                () -> sinDetalle.cancelar(MotivoCancelacion.OTRO, "  ", ahora, 48)
+        ).getCodigo());
+
+        Cita conDetalle = citaNueva();
+        conDetalle.cancelar(MotivoCancelacion.OTRO, "Cambio de ciudad", ahora, 48);
+        assertEquals("Cambio de ciudad", conDetalle.getJustificacionCancelacion());
+    }
+
+    @Test
+    @DisplayName("no cancela si faltan menos horas que el plazo vigente")
     void cancelarRechazaPlazoYJustificacionVacia() {
         Cita cita = citaNueva();
+        LocalDateTime ahora = FECHA.atTime(8, 0).minusHours(20);
 
-        ReglaDeNegocioException sinTexto = assertThrows(
+        ReglaDeNegocioException sinMotivo = assertThrows(
                 ReglaDeNegocioException.class,
-                () -> cita.cancelar("   ", FECHA.minusDays(3))
+                () -> cita.cancelar(null, null, ahora.minusHours(40), 48)
         );
-        assertEquals("CANCELACION_SIN_JUSTIFICACION", sinTexto.getCodigo());
+        assertEquals("CANCELACION_SIN_JUSTIFICACION", sinMotivo.getCodigo());
 
         ReglaDeNegocioException fueraDePlazo = assertThrows(
                 ReglaDeNegocioException.class,
-                () -> cita.cancelar("Motivo válido", FECHA.minusDays(1))
+                () -> cita.cancelar(MotivoCancelacion.TRABAJO, null, ahora, 24)
         );
         assertEquals("CANCELACION_FUERA_DE_PLAZO", fueraDePlazo.getCodigo());
         assertEquals(EstadoCita.PROGRAMADA, cita.getEstado());
@@ -95,11 +138,11 @@ class CitaTest {
     @DisplayName("una cita cancelada ya no se puede cancelar, reagendar ni atender")
     void canceladaEsInmutable() {
         Cita cita = citaNueva();
-        cita.cancelar("Motivo de la primera cancelación", FECHA.minusDays(2));
+        cita.cancelar(MotivoCancelacion.TRABAJO, null, FECHA.atTime(8, 0).minusHours(48), 48);
 
         assertEquals("CITA_NO_MODIFICABLE", assertThrows(
                 ReglaDeNegocioException.class,
-                () -> cita.cancelar("Otro motivo", FECHA.minusDays(2))
+                () -> cita.cancelar(MotivoCancelacion.OTRO, "Otro motivo", FECHA.atTime(8, 0).minusHours(48), 48)
         ).getCodigo());
         assertEquals("CITA_NO_MODIFICABLE",
                 assertThrows(ReglaDeNegocioException.class, cita::marcarComoAtendida).getCodigo());
@@ -117,7 +160,7 @@ class CitaTest {
 
         assertEquals("CITA_NO_MODIFICABLE", assertThrows(
                 ReglaDeNegocioException.class,
-                () -> cita.cancelar("Ya fue atendida", FECHA.minusDays(2))
+                () -> cita.cancelar(MotivoCancelacion.SALUD, null, FECHA.atTime(8, 0).minusHours(48), 48)
         ).getCodigo());
     }
 

@@ -25,6 +25,7 @@ final class DisponibilidadMapper {
         return new ConfiguracionSistemaResponseDTO(
                 config.getId(),
                 config.getVentanaSemanas(),
+                config.getHorasAnticipacionCancelacion(),
                 hoy,
                 config.ultimaFechaAgendable(hoy)
         );

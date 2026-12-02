@@ -9,6 +9,7 @@ import {
   Validators,
 } from '@angular/forms';
 import {
+  ActualizarPlazoCancelacionUseCase,
   ActualizarVentanaAgendamientoUseCase,
   ConfigurarPeriodoDisponibilidadUseCase,
   ListarPeriodosDisponibilidadUseCase,
@@ -20,7 +21,7 @@ import {
   debeFijarMedicoPropio,
   puedeEditarVentana,
 } from '../../../domain/auth/permisos';
-import { ConfiguracionSistema, VENTANA_MAXIMA_SEMANAS, VENTANA_MINIMA_SEMANAS } from '../../../domain/models/configuracion-sistema.model';
+import { ConfiguracionSistema, HORAS_CANCELACION_MAXIMAS, HORAS_CANCELACION_MINIMAS, VENTANA_MAXIMA_SEMANAS, VENTANA_MINIMA_SEMANAS } from '../../../domain/models/configuracion-sistema.model';
 import { DIAS_SEMANA, DiaSemana, abreviaturaDia, etiquetaDia } from '../../../domain/models/dia-semana.enum';
 import { ErrorDominio } from '../../../domain/models/error-dominio.model';
 import { Medico } from '../../../domain/models/medico.model';
@@ -89,6 +90,7 @@ export class ConfiguracionPageComponent implements OnInit {
   private readonly listarMedicos = inject(ListarMedicosUseCase);
   private readonly obtenerConfiguracion = inject(ObtenerConfiguracionUseCase);
   private readonly actualizarVentana = inject(ActualizarVentanaAgendamientoUseCase);
+  private readonly actualizarPlazo = inject(ActualizarPlazoCancelacionUseCase);
   private readonly configurarPeriodo = inject(ConfigurarPeriodoDisponibilidadUseCase);
   private readonly listarPeriodos = inject(ListarPeriodosDisponibilidadUseCase);
 
@@ -97,6 +99,7 @@ export class ConfiguracionPageComponent implements OnInit {
   readonly periodos = signal<readonly PeriodoDisponibilidad[]>([]);
 
   readonly guardandoVentana = signal(false);
+  readonly guardandoPlazo = signal(false);
   readonly guardandoPeriodo = signal(false);
   readonly cargandoPeriodos = signal(false);
   readonly error = signal<ErrorDominio | null>(null);
@@ -120,6 +123,17 @@ export class ConfiguracionPageComponent implements OnInit {
         Validators.required,
         Validators.min(VENTANA_MINIMA_SEMANAS),
         Validators.max(VENTANA_MAXIMA_SEMANAS),
+      ],
+    ],
+  });
+
+  readonly formPlazo = this.fb.nonNullable.group({
+    horas: [
+      48,
+      [
+        Validators.required,
+        Validators.min(HORAS_CANCELACION_MINIMAS),
+        Validators.max(HORAS_CANCELACION_MAXIMAS),
       ],
     ],
   });
@@ -236,6 +250,7 @@ export class ConfiguracionPageComponent implements OnInit {
       next: (config) => {
         this.configuracion.set(config);
         this.formVentana.patchValue({ semanas: config.ventanaSemanas });
+        this.formPlazo.patchValue({ horas: config.horasAnticipacionCancelacion });
       },
       error: (err) => this.error.set(aErrorDominio(err)),
     });
@@ -318,6 +333,28 @@ export class ConfiguracionPageComponent implements OnInit {
       error: (err) => {
         this.error.set(aErrorDominio(err));
         this.guardandoVentana.set(false);
+      },
+    });
+  }
+
+  guardarPlazo(): void {
+    if (!this.puedeVentana() || this.formPlazo.invalid) {
+      this.formPlazo.markAllAsTouched();
+      return;
+    }
+    this.guardandoPlazo.set(true);
+    this.error.set(null);
+    this.actualizarPlazo.execute(this.formPlazo.getRawValue().horas).subscribe({
+      next: (config) => {
+        this.configuracion.set(config);
+        this.aviso.set(
+          `Plazo de cancelación actualizado: hacen falta ${config.horasAnticipacionCancelacion} horas.`
+        );
+        this.guardandoPlazo.set(false);
+      },
+      error: (err) => {
+        this.error.set(aErrorDominio(err));
+        this.guardandoPlazo.set(false);
       },
     });
   }

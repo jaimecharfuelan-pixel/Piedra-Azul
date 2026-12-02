@@ -23,6 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
 
@@ -81,7 +82,8 @@ public class GestionarCitaService implements GestionarCitaUseCase {
     @Override
     public CitaResponseDTO cancelar(Long citaId, CancelarCitaCommand comando) {
         Cita cita = requerirCita(citaId);
-        cita.cancelar(comando.justificacion(), LocalDate.now(clock));
+        int horas = consultarConfiguracionPort.obtenerHorasAnticipacionCancelacion();
+        cita.cancelar(comando.motivo(), comando.detalle(), LocalDateTime.now(clock), horas);
         return assembler.toDto(citaRepository.guardar(cita));
     }
 
