@@ -9,7 +9,7 @@
   align-items: center;
   justify-content: center;
   gap: var(--pz-esp-5);
-  padding: var(--pz-esp-5);
+  padding: clamp(var(--pz-esp-4), 4vw, var(--pz-esp-6));
   background:
     radial-gradient(circle at 10% 10%, rgba(127, 178, 232, 0.35), transparent 40%),
     linear-gradient(160deg, var(--pz-azul-50), #dbe8f7 55%, var(--pz-azul-100));
@@ -17,7 +17,7 @@
 
 .auth-tarjeta {
   width: min(440px, 100%);
-  padding: var(--pz-esp-6);
+  padding: clamp(var(--pz-esp-5), 4vw, var(--pz-esp-6));
   border-radius: var(--pz-radio-lg);
   background: var(--pz-blanco);
   box-shadow: var(--pz-sombra-lg);
@@ -29,6 +29,7 @@
 .auth-tarjeta h1 {
   margin: 0;
   color: var(--pz-azul-900);
+  font-family: var(--pz-fuente-titulo);
   font-size: var(--pz-texto-2xl);
 }
 
@@ -90,6 +91,7 @@
   margin: 0;
   padding: 0;
   display: flex;
+  flex-wrap: wrap;
   gap: var(--pz-esp-2);
   font-size: var(--pz-texto-xs);
   color: var(--pz-gris-500);
@@ -126,6 +128,20 @@
   display: flex;
   gap: var(--pz-esp-3);
   flex-wrap: wrap;
+}
+
+@media (max-width: 479px) {
+  .registro__pasos li {
+    flex: 1 1 100%;
+  }
+
+  .registro__acciones {
+    flex-direction: column;
+
+    > * {
+      width: 100%;
+    }
+  }
 }
 
 .registro__exito {

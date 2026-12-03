@@ -38,11 +38,19 @@
 
   &__acciones {
     display: flex;
+    flex-wrap: wrap;
     gap: var(--pz-esp-2);
+    max-width: 18rem;
   }
 
   &__sin-acciones {
     font-size: var(--pz-texto-xs);
     color: var(--pz-gris-500);
+  }
+}
+
+@media (max-width: 767px) {
+  .pz-citas-tabla__acciones {
+    max-width: 12rem;
   }
 }

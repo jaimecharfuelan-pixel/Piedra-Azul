@@ -61,6 +61,7 @@ const TITULOS: Record<RolUsuario, string> = {
   [RolUsuario.AGENDADOR]: 'Panel del agendador',
   [RolUsuario.MEDICO]: 'Panel del médico',
   [RolUsuario.PACIENTE]: 'Panel del paciente',
+  [RolUsuario.AUDITOR]: 'Panel del auditor',
 };
 
 const SUBTITULOS: Record<RolUsuario, string> = {
@@ -71,6 +72,8 @@ const SUBTITULOS: Record<RolUsuario, string> = {
   [RolUsuario.MEDICO]:
     'Revisa tu agenda, atiende consultas y agenda cuando haga falta.',
   [RolUsuario.PACIENTE]: 'Agenda, consulta tu historial y gestiona tus citas.',
+  [RolUsuario.AUDITOR]:
+    'Acceso de solo lectura: revisa citas, historial y el reporte anual. No puedes crear, editar, cancelar ni configurar.',
 };
 
 @Component({

@@ -4,7 +4,7 @@
 
 .landing {
   min-height: 100vh;
-  background: var(--pz-azul-50);
+  background: var(--pz-fondo-app);
   color: var(--pz-gris-900);
 }
 
@@ -15,8 +15,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--pz-esp-4);
-  padding: var(--pz-esp-3) var(--pz-esp-5);
+  gap: var(--pz-esp-3);
+  padding: var(--pz-esp-3) clamp(var(--pz-esp-3), 3vw, var(--pz-esp-5));
   background: rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(8px);
   border-bottom: var(--pz-borde);
@@ -63,7 +63,7 @@
   position: relative;
   max-width: var(--pz-ancho-contenido);
   margin: 0 auto;
-  padding: var(--pz-esp-7) var(--pz-esp-5);
+  padding: clamp(var(--pz-esp-6), 8vw, var(--pz-esp-7)) clamp(var(--pz-esp-3), 3vw, var(--pz-esp-5));
 }
 
 .landing__eyebrow {
@@ -78,6 +78,7 @@
 .landing__hero h1 {
   margin: 0 0 var(--pz-esp-3);
   max-width: 18ch;
+  font-family: var(--pz-fuente-titulo);
   font-size: clamp(1.7rem, 3.4vw, 2.45rem);
   font-weight: 700;
   line-height: 1.18;
@@ -133,7 +134,7 @@
 .landing__intro {
   max-width: var(--pz-ancho-contenido);
   margin: 0 auto;
-  padding: var(--pz-esp-7) var(--pz-esp-5);
+  padding: clamp(var(--pz-esp-6), 7vw, var(--pz-esp-7)) clamp(var(--pz-esp-3), 3vw, var(--pz-esp-5));
   display: grid;
   gap: var(--pz-esp-6);
   grid-template-columns: 1.1fr 0.9fr;
@@ -143,6 +144,7 @@
 .landing__intro h2 {
   margin: 0 0 var(--pz-esp-3);
   color: var(--pz-azul-900);
+  font-family: var(--pz-fuente-titulo);
   font-size: var(--pz-texto-2xl);
 }
 
@@ -172,13 +174,14 @@
 
 .landing__servicios {
   background: var(--pz-blanco);
-  padding: var(--pz-esp-7) var(--pz-esp-5);
+  padding: clamp(var(--pz-esp-6), 7vw, var(--pz-esp-7)) clamp(var(--pz-esp-3), 3vw, var(--pz-esp-5));
 }
 
 .landing__servicios h2 {
   max-width: var(--pz-ancho-contenido);
   margin: 0 auto var(--pz-esp-5);
   color: var(--pz-azul-900);
+  font-family: var(--pz-fuente-titulo);
 }
 
 .landing__rejilla {
@@ -219,7 +222,7 @@
   display: grid;
   gap: var(--pz-esp-6);
   grid-template-columns: 1fr 1fr;
-  padding: var(--pz-esp-6) var(--pz-esp-5);
+  padding: clamp(var(--pz-esp-5), 5vw, var(--pz-esp-6)) clamp(var(--pz-esp-3), 3vw, var(--pz-esp-5));
 }
 
 .landing__pie-clinica,
@@ -264,6 +267,30 @@
   .landing__rejilla,
   .landing__pie-interior {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .landing__barra-acciones {
+    gap: var(--pz-esp-2);
+  }
+
+  .landing__barra-acciones a {
+    font-size: var(--pz-texto-xs);
+  }
+
+  .landing__hero {
+    min-height: min(78vh, 620px);
+  }
+
+  .landing__hero-cta {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .landing__boton-principal,
+  .landing__boton-secundario {
+    width: 100%;
   }
 }
 

@@ -76,6 +76,14 @@ export const routes: Routes = [
           import('./presentation/pages/panel/panel.page').then((m) => m.PanelPageComponent),
       },
       {
+        path: 'auditor',
+        title: 'Panel auditor',
+        canActivate: [rolGuard],
+        data: { roles: [R.AUDITOR] },
+        loadComponent: () =>
+          import('./presentation/pages/panel/panel.page').then((m) => m.PanelPageComponent),
+      },
+      {
         path: 'paciente',
         title: 'Panel paciente',
         canActivate: [rolGuard],

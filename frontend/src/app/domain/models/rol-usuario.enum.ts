@@ -6,4 +6,5 @@ export enum RolUsuario {
   AGENDADOR = 'AGENDADOR',
   MEDICO = 'MEDICO',
   PACIENTE = 'PACIENTE',
+  AUDITOR = 'AUDITOR',
 }

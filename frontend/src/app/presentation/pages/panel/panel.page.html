@@ -6,9 +6,9 @@
     </p>
   </header>
 
-  <div class="panel__acciones">
+  <div class="panel__acciones" role="list">
     @for (accion of acciones(); track accion.ruta) {
-      <a class="pz-tarjeta panel__tarjeta" [routerLink]="accion.ruta">
+      <a class="pz-tarjeta panel__tarjeta" role="listitem" [routerLink]="accion.ruta">
         <h2>{{ accion.titulo }}</h2>
         <p>{{ accion.descripcion }}</p>
         <span>Abrir →</span>

@@ -28,6 +28,7 @@ import {
   debeFijarMedicoPropio,
   puedeAtenderCita,
   puedeCancelarReagendar,
+  puedeExportarCsv,
 } from '../../../domain/auth/permisos';
 import { AuthSessionStore } from '../../../infrastructure/auth/auth-session.store';
 import { aErrorDominio } from '../../../infrastructure/http/error-dominio.mapper';
@@ -85,6 +86,7 @@ export class AgendaPageComponent implements OnInit {
   readonly medicoFijado = computed(() => debeFijarMedicoPropio(this.sesion.rol()));
   readonly mostrarAtender = computed(() => puedeAtenderCita(this.sesion.rol()));
   readonly mostrarCancelarReagendar = computed(() => puedeCancelarReagendar(this.sesion.rol()));
+  readonly mostrarExportar = computed(() => puedeExportarCsv(this.sesion.rol()));
   readonly medicoSesionNombre = computed(() => {
     const id = this.sesion.personaId();
     return this.medicos().find((m) => m.id === id)?.nombreCompleto ?? 'Tu agenda';

@@ -105,6 +105,7 @@ public class SeedDatosDemo implements ApplicationRunner {
 
         crearUsuario("admin", RolUsuario.ADMINISTRADOR, null);
         crearUsuario("agendador", RolUsuario.AGENDADOR, null);
+        crearUsuario("auditor", RolUsuario.AUDITOR, null);
 
         UsuarioResponseDTO ana = crearUsuario(
                 "ana.medico",
@@ -166,7 +167,7 @@ public class SeedDatosDemo implements ApplicationRunner {
         int creadas = sembrarAgendaRica(ana.personaId(), carlos.personaId(), pacientes, hoy);
 
         log.info(
-                "Demo lista ({} citas). Usuarios password {}: admin, agendador, ana.medico, carlos.medico, juan.paciente, maria.paciente",
+                "Demo lista ({} citas). Usuarios password {}: admin, agendador, auditor, ana.medico, carlos.medico, juan.paciente, maria.paciente",
                 creadas,
                 PASSWORD_DEMO
         );

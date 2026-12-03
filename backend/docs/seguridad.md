@@ -107,21 +107,25 @@ Pass: `demo1234`
 | `agendador` | AGENDADOR |
 | `ana.medico` / `carlos.medico` | MEDICO |
 | `juan.paciente` / `maria.paciente` | PACIENTE |
+| `auditor` | AUDITOR |
 
 ## Matriz (resumen)
 
-| Área | ADMIN | AGENDADOR | MEDICO | PACIENTE |
-|---|:---:|:---:|:---:|:---:|
-| CRUD usuarios | ✔ | — | — | — |
-| Especialidades / médicos (escritura) | ✔ | — | — | — |
-| Paciente walk-in | ✔ | ✔ | ✔ | — |
-| Por cédula (RF5) | — | ✔ | ✔ | — |
-| Ventana agendamiento | ✔ | — | — | — |
-| Periodos | ✔ | ✔ | ✔\* | — |
-| Slots | ✔ | ✔ | ✔ | ✔ |
-| Agendar / cancelar / reagendar | ✔ | ✔ | ✔ | ✔\* |
-| Atender | — | — | ✔\* | — |
-| Agenda del día | API | ✔ | ✔\* | — |
-| CSV (RF4) | — | ✔ | ✔\* | — |
+| Área | ADMIN | AGENDADOR | MEDICO | PACIENTE | AUDITOR |
+|---|:---:|:---:|:---:|:---:|:---:|
+| CRUD usuarios | ✔ | — | — | — | — |
+| Especialidades / médicos (escritura) | ✔ | — | — | — | — |
+| Médicos (lectura) | ✔ | ✔ | ✔ | ✔ | ✔ |
+| Paciente walk-in | ✔ | ✔ | ✔ | — | — |
+| Por cédula (RF5) | — | ✔ | ✔ | — | ✔ |
+| Ventana agendamiento | ✔ | — | — | — | — |
+| Periodos | ✔ | ✔ | ✔\* | — | — |
+| Slots | ✔ | ✔ | ✔ | ✔ | ✔ |
+| Agendar / cancelar / reagendar | ✔ | ✔ | ✔ | ✔\* | — |
+| Atender | — | — | ✔\* | — | — |
+| Agenda del día | API | ✔ | ✔\* | — | ✔ |
+| Historial | ✔ | ✔ | ✔ | ✔\* | ✔ |
+| Reporte anual | ✔ | — | ✔ | — | ✔ |
+| CSV (RF4) | — | ✔ | ✔\* | — | — |
 
-\* = solo su `personaId`. En la UI el admin no ve Agenda ni “Por cédula”.
+\* = solo su `personaId`. En la UI el admin no ve Agenda ni “Por cédula”. El auditor consulta y no ve crear, editar, cancelar ni configurar.

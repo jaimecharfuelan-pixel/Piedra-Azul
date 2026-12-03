@@ -1,6 +1,4 @@
 .configuracion {
-  display: flex;
-  flex-direction: column;
   gap: var(--pz-esp-5);
 
   &__ventana {
@@ -10,7 +8,9 @@
     gap: var(--pz-esp-4);
 
     ui-field {
-      flex: 0 1 12rem;
+      flex: 1 1 12rem;
+      max-width: 16rem;
+      min-width: 0;
     }
   }
 
@@ -19,12 +19,13 @@
     flex: 1 1 18rem;
     font-size: var(--pz-texto-sm);
     color: var(--pz-gris-700);
+    line-height: 1.5;
   }
 
   &__rejilla {
     display: grid;
     gap: var(--pz-esp-4);
-    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
   }
 
   &__dias {
@@ -90,6 +91,28 @@
   &__acciones {
     display: flex;
     justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: var(--pz-esp-2);
     margin-top: var(--pz-esp-4);
+  }
+}
+
+@media (max-width: 767px) {
+  .configuracion__ventana {
+    flex-direction: column;
+    align-items: stretch;
+
+    ui-field {
+      max-width: none;
+      width: 100%;
+    }
+  }
+
+  .configuracion__acciones {
+    justify-content: stretch;
+
+    > * {
+      flex: 1 1 auto;
+    }
   }
 }

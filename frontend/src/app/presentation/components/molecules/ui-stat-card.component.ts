@@ -47,6 +47,7 @@ import { TonoBadge } from '../atoms/ui-badge.component';
       }
 
       .ui-cifra__valor {
+        font-family: var(--pz-fuente-titulo);
         font-size: var(--pz-texto-2xl);
         font-weight: 700;
         line-height: 1;

@@ -1,7 +1,8 @@
 .personas {
   &__rejilla {
-    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
     align-items: start;
+    gap: var(--pz-esp-4);
   }
 
   &__form {
@@ -22,8 +23,9 @@
     padding-left: 1.1rem;
     display: flex;
     flex-direction: column;
-    gap: var(--pz-esp-1);
+    gap: var(--pz-esp-2);
     font-size: var(--pz-texto-sm);
+    line-height: 1.45;
   }
 
   &__vacio {
@@ -31,5 +33,12 @@
     font-size: var(--pz-texto-sm);
     list-style: none;
     margin-left: -1.1rem;
+  }
+}
+
+@media (max-width: 767px) {
+  .personas__form ui-button {
+    align-self: stretch;
+    width: 100%;
   }
 }

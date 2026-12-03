@@ -42,7 +42,8 @@
       { "name": "ADMINISTRADOR", "description": "Administrador del sistema" },
       { "name": "AGENDADOR", "description": "Agendador de citas" },
       { "name": "MEDICO", "description": "Médico o terapista" },
-      { "name": "PACIENTE", "description": "Paciente" }
+      { "name": "PACIENTE", "description": "Paciente" },
+      { "name": "AUDITOR", "description": "Consulta citas, historial y reporte sin modificar" }
     ]
   },
   "clients": [
@@ -130,6 +131,17 @@
       "requiredActions": [],
       "credentials": [{ "type": "password", "value": "demo1234", "temporary": false }],
       "realmRoles": ["PACIENTE"]
+    },
+    {
+      "username": "auditor",
+      "enabled": true,
+      "email": "auditor@piedraazul.local",
+      "emailVerified": true,
+      "firstName": "Auditor",
+      "lastName": "PiedraAzul",
+      "requiredActions": [],
+      "credentials": [{ "type": "password", "value": "demo1234", "temporary": false }],
+      "realmRoles": ["AUDITOR"]
     }
   ]
 }

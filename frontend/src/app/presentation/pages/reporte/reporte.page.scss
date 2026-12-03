@@ -1,6 +1,4 @@
 .reporte {
-  display: flex;
-  flex-direction: column;
   gap: var(--pz-esp-4);
 
   &__fila {
@@ -12,6 +10,7 @@
     ui-field {
       flex: 1 1 12rem;
       max-width: 16rem;
+      min-width: 0;
     }
   }
 
@@ -19,10 +18,14 @@
     padding-bottom: 0.15rem;
   }
 
+  &__grafico {
+    overflow: hidden;
+  }
+
   &__leyenda {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--pz-esp-4);
+    gap: var(--pz-esp-3) var(--pz-esp-4);
     margin: 0 0 var(--pz-esp-4);
     padding: 0;
     list-style: none;
@@ -42,6 +45,7 @@
   &__svg {
     width: 100%;
     height: auto;
+    display: block;
   }
 
   &__guia {
@@ -53,5 +57,27 @@
   &__mes {
     fill: var(--pz-gris-700);
     font-size: 12px;
+  }
+}
+
+@media (max-width: 767px) {
+  .reporte__fila {
+    flex-direction: column;
+    align-items: stretch;
+
+    ui-field {
+      max-width: none;
+      width: 100%;
+    }
+  }
+
+  .reporte__acciones {
+    width: 100%;
+    padding-bottom: 0;
+
+    ::ng-deep button,
+    ::ng-deep .ui-button {
+      width: 100%;
+    }
   }
 }

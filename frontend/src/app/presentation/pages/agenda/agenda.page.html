@@ -2,8 +2,12 @@
   <header class="pz-encabezado-pagina">
     <h1>Agenda del día</h1>
     <p>
-      Elige un médico y una fecha para ver sus citas, cuántas hay y en qué estado. Desde la tabla
-      puedes reagendar, marcar como atendida o cancelar.
+      @if (mostrarCancelarReagendar() || mostrarAtender()) {
+        Elige un médico y una fecha para ver sus citas, cuántas hay y en qué estado. Desde la tabla
+        puedes reagendar, marcar como atendida o cancelar.
+      } @else {
+        Consulta las citas del profesional y su estado sin modificar la agenda.
+      }
     </p>
   </header>
 
@@ -84,15 +88,17 @@
 
     <div class="agenda__acciones">
       <ui-button type="submit" [cargando]="cargando()">Buscar citas</ui-button>
-      <ui-button
-        type="button"
-        variante="secundario"
-        [cargando]="exportando()"
-        [disabled]="filtros.invalid"
-        (pulsado)="exportarCsv()"
-      >
-        Exportar CSV
-      </ui-button>
+      @if (mostrarExportar()) {
+        <ui-button
+          type="button"
+          variante="secundario"
+          [cargando]="exportando()"
+          [disabled]="filtros.invalid"
+          (pulsado)="exportarCsv()"
+        >
+          Exportar CSV
+        </ui-button>
+      }
       @if (hayRefinamiento()) {
         <ui-button variante="fantasma" (pulsado)="limpiarRefinamiento()">Quitar filtros</ui-button>
       }

@@ -1,12 +1,10 @@
 .agendar {
-  display: flex;
-  flex-direction: column;
   gap: var(--pz-esp-4);
 
   &__columnas {
     display: grid;
     gap: var(--pz-esp-5);
-    grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
+    grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr);
 
     @media (max-width: 960px) {
       grid-template-columns: 1fr;
@@ -18,12 +16,13 @@
     display: flex;
     flex-direction: column;
     gap: var(--pz-esp-4);
+    min-width: 0;
   }
 
   &__rejilla {
     display: grid;
     gap: var(--pz-esp-4);
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
   }
 
   &__subtitulo {
@@ -94,6 +93,7 @@
   &__registro {
     position: relative;
     max-width: 32rem;
+    width: 100%;
   }
 
   &__registro-form {
@@ -106,5 +106,25 @@
     display: flex;
     flex-wrap: wrap;
     gap: var(--pz-esp-2);
+  }
+}
+
+@media (max-width: 767px) {
+  .agendar__item {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .agendar__item-acciones {
+    align-items: stretch;
+  }
+
+  .agendar__confirmar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .agendar__registro-atajo {
+    width: 100%;
   }
 }

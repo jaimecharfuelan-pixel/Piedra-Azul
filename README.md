@@ -44,7 +44,7 @@ el backend pide el token y arma la respuesta con `rol` y `personaId`.
 Quién puede llamar cada API sigue en `SecurityConfig`.
 
 Usuarios demo (pass `demo1234`):
-`admin`, `agendador`, `ana.medico`, `carlos.medico`, `juan.paciente`, `maria.paciente`.
+`admin`, `agendador`, `auditor`, `ana.medico`, `carlos.medico`, `juan.paciente`, `maria.paciente`.
 
 ## Tests
 

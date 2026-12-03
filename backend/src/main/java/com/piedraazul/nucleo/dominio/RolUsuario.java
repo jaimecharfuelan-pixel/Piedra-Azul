@@ -8,5 +8,7 @@ public enum RolUsuario {
     ADMINISTRADOR,
     AGENDADOR,
     MEDICO,
-    PACIENTE
+    PACIENTE,
+    /** Consulta citas, historial y reporte. No crea, modifica ni cancela (CR-04). */
+    AUDITOR
 }

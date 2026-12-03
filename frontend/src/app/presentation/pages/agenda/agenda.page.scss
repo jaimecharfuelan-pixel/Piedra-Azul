@@ -1,12 +1,10 @@
 .agenda {
-  display: flex;
-  flex-direction: column;
   gap: var(--pz-esp-5);
 
   &__filtros-rejilla {
     display: grid;
     gap: var(--pz-esp-4);
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
   }
 
   &__acciones {
@@ -23,16 +21,28 @@
   &__resumen {
     display: grid;
     gap: var(--pz-esp-4);
-    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
   }
 
   &__resultados {
     padding-bottom: var(--pz-esp-4);
+    overflow: hidden;
   }
 
   &__slots-dialogo {
     margin-top: var(--pz-esp-4);
     max-height: 14rem;
     overflow-y: auto;
+  }
+}
+
+@media (max-width: 767px) {
+  .agenda__acciones {
+    flex-direction: column;
+    align-items: stretch;
+
+    > * {
+      width: 100%;
+    }
   }
 }
